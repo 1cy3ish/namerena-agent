@@ -832,18 +832,19 @@
         "tswn",
         "tswn-core"
       ],
-      "definition": "使用 Rust 重写的《名字竞技场》引擎与配套工具集（全称 tsw namerena），核心库为 `tswn_core`。",
+      "definition": "《名字竞技场》的 Rust 重写工程，包含战斗引擎、开箱器、WASM 网页实现及多种语言绑定等一整套配套工具。",
       "category": "tool",
       "status": "source_supported",
       "source_ids": [
         "tswn-project",
-        "tswn-origins",
-        "tswn-project-map"
+        "tswn-project-map",
+        "tswn-origins"
       ],
       "checked_at": "2026-11-16",
       "origin": "tswn-curation",
-      "detailed_description": "[tswn](https://github.com/shenjackyuanjie/tswn-core) 是《名字竞技场》的 Rust 重写项目，涵盖高性能对战引擎、开箱器工具以及网页版对战实现。\n\n### 主要组件\n\n| 组件 | 用途 |\n| --- | --- |\n| `tswn_core` | 名字解析、属性构建、战斗模拟、技能、状态与批量评分 |\n| `tswn_openbox` | 图形界面与命令行形态的开箱器 |\n| `tswn_openbox_backend` | 开箱器共用的核心计算后端 |\n| `tswn_wasm` | 浏览器调用接口与网页对战 |\n| `tswn_py` | Python 绑定 |\n| `tswn_capi` | C 语言接口 |\n\n此外，生态中还延伸出了模型配队、胜率排名、天梯、单号排名和胜率数据集等相关工具。",
-      "outdated": false
+      "detailed_description": "[tswn](https://github.com/shenjackyuanjie/tswn-core) 是《名字竞技场》的 Rust 重写项目。项目起源文档把名字写作 “tsw namerena”，核心库名为 `tswn_core`。整套工程覆盖战斗引擎、开箱器工具和网页版对战，并为其他语言提供绑定。\n\n### 主要组件\n\n| 组件 | 用途 |\n| --- | --- |\n| `tswn_core` | 名字解析、属性构建、战斗模拟、技能、状态与批量评分 |\n| `tswn_openbox` | 图形界面开箱器 |\n| `tswn_openbox_backend` | 开箱器与命令行共用的计算后端 |\n| `tswn_wasm` | 浏览器 WASM 包装与静态对战页 |\n| `tswn_py` | Python（PyO3）绑定 |\n| `tswn_capi` | C ABI / FFI 接口 |\n\n### 周边模块\n\n- `tswn_ds4`：模型评分、配对与实战筛选\n- `tswn_lane_ranker`：两两胜率排名\n- `tswn_ladder`：天梯与 ELO\n- `tswn_name_ranker`：独立单号排名\n- `tswn_pwp`：胜率数据集（开发中）\n- `tswn_test`：跨实现的共享行为测试",
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "tswn-openbox",
@@ -852,7 +853,7 @@
         "Openbox",
         "tswn_openbox"
       ],
-      "definition": "tswn 生态中集成名字评分、靶子对抗、配队、技能榜、基础属性查看与 DIY 导出的综合工具，提供图形界面与命令行（`openbox-cli`）两种形态。",
+      "definition": "开箱器（Openbox）是 tswn 生态里的本地工作面板：图形版把常用命令行流程做成点击即用，配套的无头命令行 `openbox-cli` 用于脚本化批量处理，两者共用同一套后端与配置。",
       "category": "tool",
       "status": "source_supported",
       "source_ids": [
@@ -862,13 +863,14 @@
         "tswn-score-dispatch",
         "tswn-score-scale",
         "tswn-pair",
-        "tswn-settings",
-        "tswn-skill-board"
+        "tswn-skill-board",
+        "tswn-settings"
       ],
       "checked_at": "2026-11-16",
       "origin": "tswn-curation",
-      "detailed_description": "[Openbox 开箱器](https://github.com/shenjackyuanjie/tswn-core) 将常用的测号与分析流程整合在一起，图形界面和 `openbox-cli` 命令行共用同一套计算后端与配置。\n\n### 常用功能\n\n| 功能 | 说明 |\n| --- | --- |\n| `pp`、`pd`、`qp`、`qd` | 普评、普单、强评、强单，按胜率乘以 10000 计分 |\n| `sum` | 上述四项评分的总和 |\n| `cqd`、`cqp` | 对指定靶子集的平均胜率，采用 0～100 的百分比 |\n| `pair` | 按队友权重排序后，累加前 `head` 个组合的配队评分 |\n| 技能榜 | 按技能熟练度和评分阈值筛选角色 |\n| `base` | 查看普通名字的原始 roll 与构造属性 |\n| `to-diy` | 将角色导出为可自定义属性与技能的输入格式 |\n\n### 评分设置\n\n单号 `pp`、`qp` 采用“被测号 + 1 名生成队友 vs 2 名生成对手”的 2v2 布局，`pd`、`qd` 采用 1v1 单挑布局。评分默认使用 `rq=6`，加上 `--keep-rq` 可保留 `rq=4`。\n\n靶子对抗支持按靶子权重求平均，完全镜像的对局直接计为 50%。配队评分由于是头部组合得分之和，数值可以超过 100。",
-      "outdated": false
+      "detailed_description": "[Openbox 开箱器](https://github.com/shenjackyuanjie/tswn-core) 是 tswn 生态中的本地工作面板。图形界面 `tswn_openbox` 把常用的命令行流程做成点击即用，无头命令行 `openbox-cli` 复用同一后端与配置，把面板流程脚本化：数据写到标准输出、进度写到标准错误。两者的解析、执行、输出格式、排序和标签清洗完全一致，也共用同一套靶子与队友预设、技能榜阈值配置，改一处会同时影响图形界面和命令行。\n\n### 支持的模式\n\n| 模式 | 说明 |\n| --- | --- |\n| `to-diy` | 把名字导出为 DIY / OL 行，支持旧式 `+diy`（`--old`）与召唤物 DIY（`--minions`）；多人组用 `++` 连接，可直接粘贴进配队功能的「DIY 选手」输入框 |\n| `namer-pf` | 计算 `pp`、`pd`、`qp`、`qd`、`sum` 五项评分 |\n| 技能榜 | `namer-pf` 的附带输出，按熟练度最高的技能与各技能阈值筛选 |\n| `cqd`、`cqp` | 对配置靶子的平均胜率 |\n| `pair` | 配队评分，取头部队友组合得分之和 |\n| `base` | 查看单个原始名字的 128 字节 roll、HP 区间、七围与技能槽 |\n| `DS4` | 工作目录中的评分、增量配对与实战筛选，命令行侧对应独立的 `tswn_ds4` |\n| `filter` | 仅命令行提供：逐行读取名字，按技能熟练度与属性阈值筛选后写出 |\n\n### 评分细节\n\n`namer-pf` 的分数为胜率乘以 10000，`sum` 是四项之和。`pd`、`qd` 通过把被测组复制一份再与自己交手得到，`pp`、`qp` 则直接对生成的对手评估。默认按胜率口径使用 `rq=6`，勾选「不低估短号」（`--keep-rq`）后改用普通对打的 `rq=4`。每一项都可以单独设置是否在屏幕显示、屏幕阈值、是否写入文件以及文件阈值。\n\n技能榜按名字转成 DIY 后熟练度最高的技能，对照各技能的 `pp`、`qp`、`qd`、`all` 阈值筛选；全部技能熟练度都低于 30 时改按白板号阈值处理。「全能」除达到对应技能的 `all` 外，还要求 `pp` 不低于 8000、`pd` 不低于 9000、`qp` 不低于 6000、`qd` 不低于 7000。\n\n靶子对抗 `cqd`、`cqp` 给出 0～100 的百分比，带权时按 `Σ(胜率×factor)/Σfactor` 加权，只计有效对抗；选手组与靶子组成员完全一致（不要求顺序）时该组直接记 50% 并参与加权，未启用带权时则保持原有的重名跳过行为。\n\n配队 `pair` 默认使用带 ID 的靶子预设和刺评、辅评、无刺评、分身评、配件评等队友预设，头部数量为 4。带权模式下先求靶子的加权平均，再乘队友权重，按降序取前几名求和；同分时按队友输入的原始顺序排列。\n\n`base` 支持查看原始 roll、HP 区间、七围「值 / 原始三元组」和 16 个技能槽，图形界面与命令行输出逐字节一致，但不接受 DIY、OL 与武器后缀。\n\n### 界面与配置\n\n图形界面左侧是设置区，右侧的实时日志与结果可在纯文本、卡片、表格三种视图间切换，并逐页记忆；此外提供上下文帮助、进度条和运行中停止。程序内嵌一套带日期后缀的默认靶子与队友预设，工作目录里则是另一套不带日期名的带权预设；启动时若工作目录缺少配置，会写入内嵌默认值，已存在则只补齐缺失资源、不覆盖原有内容。评测默认按发布构建，并启用 `no_debug` 与 `mimalloc_alloc`。",
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "tswn-openboxing",
@@ -8176,6 +8178,21 @@
       "notes": "教程页面标注 3.2.0，讨论 218 要求 3.3.x，两个版本号均为不同时点的记录。",
       "checked_at": "2026-11-16",
       "outdated": false
+    },
+    {
+      "id": "hanbo",
+      "term": "涵伯",
+      "definition": "「涵虚」的别称。",
+      "detailed_description": "涵伯是社区对玩家「涵虚」的别称，叫法来自玩家 Squall 测出的人海配件号 `涵伯发威@昀澤`。",
+      "category": "community",
+      "status": "source_supported",
+      "checked_at": "2026-11-17",
+      "outdated": false,
+      "aliases": [],
+      "source_ids": [
+        "official-guide"
+      ],
+      "context_notes": []
     }
   ]
 }
