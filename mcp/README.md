@@ -1,17 +1,35 @@
-# MCP 接入规划
+# MCP 接入与知识工具
 
-状态：设计草案，尚未实现 server、传输方式或客户端配置。
+本目录提供基于 Python 标准库实现的轻量 stdio MCP server（[server.py](server.py)），底层复用 [qqbot_knowledge.py](../scripts/qqbot_knowledge.py) 读取与维护 `knowledge/` 共享知识，无需额外安装第三方依赖。
 
-第一阶段优先让 AI 能检索可追溯的术语和基础资料，复用 `knowledge/`。建议的只读能力如下，名称和参数将在实现时确定：
+## 启动方式
 
-| 暂定能力 | 输入 | 预期输出 |
+```bash
+python3 mcp/server.py
+```
+
+如果需要直接导出 Gemini / OpenAI Function Calling 工具声明 JSON，或通过命令行测试：
+
+```bash
+python3 scripts/qqbot_knowledge.py schema
+python3 scripts/qqbot_knowledge.py lookup 符木
+python3 scripts/qqbot_knowledge.py scan "这波 cqp 又符木了，白板号也能打"
+```
+
+## 已提供工具
+
+| 工具名 | 权限 | 用途 |
 | --- | --- | --- |
-| `lookup_term` | 术语或别名、可选语境 | 匹配词条、简要/详细描述、过时标记与来源 ID；未命中时明确返回未知 |
-| `search_knowledge` | 问题或关键词 | 相关知识条目、来源与核查日期 |
-| `get_source` | 来源 ID | 标题、URL、类型、检索日期和局限 |
+| `lookup_term` | 只读 | 按词条名、别名或 ID 精确/模糊查询完整词条说明、语境补充与来源 ID |
+| `search_knowledge` | 只读 | 按关键词和分类检索最相关的词条摘要 |
+| `get_source` | 只读 | 根据 `source_id` 查询来源标题、链接、日期和局限 |
+| `scan_terms_in_text` | 只读 | 扫描一段群聊消息中的黑话与缩写，返回轻量定义（自动跳过单字高频日常字以减少误报） |
+| `propose_term` | 暂存写入 | 将群友提供的新黑话或补充写入独立草案文件 `knowledge/community/qq-bots/pending-proposals.json`，**不改正式知识库** |
+| `list_proposals` | 只读 | 查看待审核、已采纳或已拒绝的草案列表 |
+| `approve_proposal` | 管理员写入 | 仅在管理员明确确认采纳后，将草案正式写入 `glossary.json`、`sources.json` 与 `qq-bots/terminology.json` |
+| `reject_proposal` | 管理员审核 | 将指定草案标记为已拒绝，不改动正式知识库 |
 
-具体 SDK、运行语言、传输方式、数据校验和错误结构待选择。实现后再补充真实启动命令、依赖和客户端连接示例。
+## 边界说明
 
-游戏对战、属性计算和评分暂不作为已有能力。后续如果接入，需要明确引擎来源、许可证、游戏版本、输入语义和实测依据。官方网页嵌入文档见 [资料概览](../knowledge/overview.md)，它不等于可直接调用的服务端对战接口。
-
-[tswn-core 知识](../knowledge/tools/tswn-core/README.md) 已记录一个实际重写引擎、Openbox 评分与 WASM 会话接口，可作为后续封装依据。知识检索应一并返回过时标记、context_notes、固定 commit 和来源，避免把原站基础定义、tswn 实现及不同评分单位混为一谈；当前仍未实现执行这些能力的 MCP server。
+- 知识库只提供静态规则、黑话、机制与工具说明，不内置对战模拟器或实时测号算分服务；未在工具中实测的对局结果不要编造。
+- 普通群聊用户只能触发只读查询或 `propose_term` 暂存草案，真正修改正式知识库必须由机器人宿主端校验管理员身份后调用 `approve_proposal`。
