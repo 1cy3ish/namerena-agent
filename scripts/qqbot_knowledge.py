@@ -1,13 +1,19 @@
-"""QQ 群聊机器人与知识库之间的检索、预扫描与待审草案管理工具（零第三方依赖）。"""
+"""QQ 群聊机器人与知识库之间的检索、预扫描、待审草案管理及运行日志工具（零第三方依赖）。"""
 
 from __future__ import annotations
 
 import argparse
 import copy
 import json
+import logging
+from logging.handlers import RotatingFileHandler
+import os
 import re
 import sys
-from datetime import datetime, timezone, timedelta
+import threading
+import time
+from collections import Counter
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +24,7 @@ GLOSSARY_REL = Path("knowledge/glossary.json")
 SOURCES_REL = Path("knowledge/sources.json")
 QQBOT_TERMS_REL = Path("knowledge/community/qq-bots/terminology.json")
 PROPOSALS_REL = Path("knowledge/community/qq-bots/pending-proposals.json")
+DEFAULT_LOG_DIR_NAME = ".qqbot-logs"
 
 FORBIDDEN_DESCRIPTION_PATTERNS = (
     r"版本|项目边界|适用范围|本仓库|本词条|委托方|附件|提示词|本轮",
@@ -53,6 +60,9 @@ AMBIGUOUS_SINGLE_CHAR_TERMS = {
     "号", "区", "入", "桂", "攻", "防", "速", "敏", "魔", "抗", "智", "蚊", "T", "t",
 }
 
+_LOG_LOCK = threading.Lock()
+_FILE_LOGGERS: dict[str, logging.Logger] = {}
+
 
 def _now_shanghai() -> datetime:
     return datetime.now(TZ_SHANGHAI)
@@ -70,6 +80,85 @@ def _write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def resolve_log_dir(root: Path = ROOT, log_dir: Path | None = None) -> Path:
+    """解析日志目录，支持参数覆盖或环境变量 NAMERENA_LOG_DIR。"""
+    if log_dir is not None:
+        return Path(log_dir)
+    env_dir = os.environ.get("NAMERENA_LOG_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir)
+    return root / DEFAULT_LOG_DIR_NAME
+
+
+def _get_text_logger(target_log_dir: Path) -> logging.Logger:
+    key = str(target_log_dir.resolve())
+    logger = _FILE_LOGGERS.get(key)
+    if logger is not None:
+        return logger
+
+    target_log_dir.mkdir(parents=True, exist_ok=True)
+    logger = logging.getLogger(f"namerena.qqbot.{abs(hash(key))}")
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    if not logger.handlers:
+        handler = RotatingFileHandler(
+            target_log_dir / "qqbot.log",
+            maxBytes=5 * 1024 * 1024,
+            backupCount=5,
+            encoding="utf-8",
+        )
+        formatter = logging.Formatter(
+            fmt="%(asctime)s [%(levelname)s] %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S%z",
+        )
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+    _FILE_LOGGERS[key] = logger
+    return logger
+
+
+def record_event(
+    event: str,
+    payload: dict[str, Any],
+    *,
+    level: str = "INFO",
+    root: Path = ROOT,
+    log_dir: Path | None = None,
+) -> dict[str, Any]:
+    """同时写入每日结构化 JSONL 事件日志与可读文本滚动日志。"""
+    now = _now_shanghai()
+    entry = {
+        "timestamp": now.isoformat(timespec="milliseconds"),
+        "level": level.upper(),
+        "event": event,
+        **payload,
+    }
+    target_dir = resolve_log_dir(root=root, log_dir=log_dir)
+    jsonl_path = target_dir / f"events-{now.strftime('%Y-%m-%d')}.jsonl"
+    summary_parts = [f"event={event}"]
+    for k, v in payload.items():
+        if v is None or v == "" or v == []:
+            continue
+        text_v = json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else str(v)
+        if len(text_v) > 160:
+            text_v = text_v[:157] + "..."
+        summary_parts.append(f"{k}={text_v}")
+    text_line = " | ".join(summary_parts)
+
+    with _LOG_LOCK:
+        try:
+            target_dir.mkdir(parents=True, exist_ok=True)
+            with jsonl_path.open("a", encoding="utf-8", newline="\n") as handle:
+                handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            text_logger = _get_text_logger(target_dir)
+            log_fn = getattr(text_logger, level.lower(), text_logger.info)
+            log_fn(text_line)
+        except OSError:
+            # 日志写入失败不应阻塞主流程问答
+            pass
+    return entry
 
 
 def validate_reading_text(text: str, label: str = "text") -> list[str]:
@@ -113,11 +202,20 @@ def lookup_term(
     query: str,
     include_outdated: bool = True,
     root: Path = ROOT,
+    log_dir: Path | None = None,
 ) -> dict[str, Any]:
     """按词条 ID、名称或别名精确/模糊查询词条完整说明。"""
+    started = time.perf_counter()
     q = (query or "").strip()
     if not q:
-        return {"found": False, "query": query, "matches": [], "suggestions": []}
+        res = {"found": False, "query": query, "matches": [], "suggestions": []}
+        record_event(
+            "lookup_term",
+            {"query": query, "found": False, "reason": "empty_query", "duration_ms": 0.0},
+            root=root,
+            log_dir=log_dir,
+        )
+        return res
 
     glossary = _read_json(root / GLOSSARY_REL)
     terms = glossary.get("terms", [])
@@ -137,30 +235,49 @@ def lookup_term(
             partial.append(_compact_term(term, include_detail=True))
 
     if exact:
-        return {
+        res = {
             "found": True,
             "match_type": "exact",
             "query": q,
             "matches": exact,
         }
-    if partial:
-        return {
+    elif partial:
+        res = {
             "found": True,
             "match_type": "partial",
             "query": q,
             "matches": partial[:5],
         }
+    else:
+        search_res = search_knowledge(
+            q, include_outdated=include_outdated, limit=5, root=root, log_dir=log_dir, _log_event=False
+        )
+        res = {
+            "found": False,
+            "query": q,
+            "matches": [],
+            "suggestions": [
+                {"id": item["id"], "term": item["term"], "definition": item["definition"]}
+                for item in search_res["results"]
+            ],
+        }
 
-    search_res = search_knowledge(q, include_outdated=include_outdated, limit=5, root=root)
-    return {
-        "found": False,
-        "query": q,
-        "matches": [],
-        "suggestions": [
-            {"id": item["id"], "term": item["term"], "definition": item["definition"]}
-            for item in search_res["results"]
-        ],
-    }
+    elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+    record_event(
+        "lookup_term",
+        {
+            "query": q,
+            "include_outdated": include_outdated,
+            "found": res["found"],
+            "match_type": res.get("match_type", "miss"),
+            "matched_ids": [m["id"] for m in res["matches"]],
+            "suggestion_ids": [s["id"] for s in res.get("suggestions", [])],
+            "duration_ms": elapsed_ms,
+        },
+        root=root,
+        log_dir=log_dir,
+    )
+    return res
 
 
 def _tokenize_query(query: str) -> list[str]:
@@ -176,8 +293,11 @@ def search_knowledge(
     include_outdated: bool = True,
     limit: int = 8,
     root: Path = ROOT,
+    log_dir: Path | None = None,
+    _log_event: bool = True,
 ) -> dict[str, Any]:
     """在术语表与语境补充中按关键词检索相关词条。"""
+    started = time.perf_counter()
     q = (query or "").strip()
     if not q:
         return {"query": query, "total": 0, "results": []}
@@ -228,17 +348,48 @@ def search_knowledge(
             item["detail_preview"] = detail[:280] + ("..." if len(detail) > 280 else "")
         results.append(item)
 
-    return {"query": q, "total": len(scored), "results": results}
+    res = {"query": q, "total": len(scored), "results": results}
+    if _log_event:
+        elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+        record_event(
+            "search_knowledge",
+            {
+                "query": q,
+                "category": category,
+                "include_outdated": include_outdated,
+                "total": len(scored),
+                "returned_ids": [r["id"] for r in results],
+                "duration_ms": elapsed_ms,
+            },
+            root=root,
+            log_dir=log_dir,
+        )
+    return res
 
 
-def get_source(source_id: str, root: Path = ROOT) -> dict[str, Any]:
+def get_source(
+    source_id: str,
+    root: Path = ROOT,
+    log_dir: Path | None = None,
+) -> dict[str, Any]:
     """根据 source_id 查询来源元数据与原始链接。"""
+    started = time.perf_counter()
     sid = (source_id or "").strip()
     sources = _read_json(root / SOURCES_REL).get("sources", [])
+    res: dict[str, Any] = {"found": False, "source_id": sid, "source": None}
     for src in sources:
         if src.get("id") == sid:
-            return {"found": True, "source": src}
-    return {"found": False, "source_id": sid, "source": None}
+            res = {"found": True, "source": src}
+            break
+
+    elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+    record_event(
+        "get_source",
+        {"source_id": sid, "found": res["found"], "duration_ms": elapsed_ms},
+        root=root,
+        log_dir=log_dir,
+    )
+    return res
 
 
 def _is_ascii_word(text: str) -> bool:
@@ -250,8 +401,10 @@ def scan_terms_in_text(
     limit: int = 10,
     include_outdated: bool = True,
     root: Path = ROOT,
+    log_dir: Path | None = None,
 ) -> dict[str, Any]:
     """扫描一段群聊消息里出现的名竞黑话与技能/术语，返回轻量定义用于上下文预热。"""
+    started = time.perf_counter()
     msg = (text or "").strip()
     if not msg:
         return {"hits": [], "ambiguous_single_chars": []}
@@ -259,7 +412,6 @@ def scan_terms_in_text(
     msg_lower = msg.lower()
     glossary = _read_json(root / GLOSSARY_REL)
 
-    # 构建候选表面词 -> 词条列表
     candidates: list[tuple[str, dict[str, Any]]] = []
     for term in glossary.get("terms", []):
         if not include_outdated and term.get("outdated"):
@@ -271,7 +423,6 @@ def scan_terms_in_text(
                 continue
             candidates.append((form_s, term))
 
-    # 优先匹配较长的词形，避免短词抢占
     candidates.sort(key=lambda pair: (-len(pair[0]), pair[1]["id"]))
 
     matched_term_ids: set[str] = set()
@@ -310,10 +461,25 @@ def scan_terms_in_text(
             if len(hits) >= limit:
                 break
 
-    return {
+    res = {
         "hits": hits,
         "ambiguous_single_chars": sorted(set(ambiguous_hits)),
     }
+    elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+    record_event(
+        "scan_terms_in_text",
+        {
+            "text_preview": msg[:120],
+            "text_len": len(msg),
+            "hit_ids": [h["id"] for h in hits],
+            "matched_texts": [h["matched_text"] for h in hits],
+            "ambiguous_single_chars": res["ambiguous_single_chars"],
+            "duration_ms": elapsed_ms,
+        },
+        root=root,
+        log_dir=log_dir,
+    )
+    return res
 
 
 def _slugify_id(term: str, existing_ids: set[str]) -> str:
@@ -351,31 +517,53 @@ def propose_term(
     target_term_id: str | None = None,
     proposed_id: str | None = None,
     root: Path = ROOT,
+    log_dir: Path | None = None,
 ) -> dict[str, Any]:
     """将群友提供的新黑话或补充解释写入独立的待审核草案文件（不改主知识库）。"""
+    started = time.perf_counter()
     term_clean = (term or "").strip()
     def_clean = (definition or "").strip()
     detail_clean = (detailed_description or "").strip()
     alias_list = [a.strip() for a in (aliases or []) if a and a.strip()]
 
-    if not term_clean or not def_clean:
-        return {"ok": False, "error": "term 和 definition 不能为空。"}
-    if category not in VALID_CATEGORIES:
-        return {"ok": False, "error": f"无效分类 {category}，可选值：{sorted(VALID_CATEGORIES)}"}
+    def _fail(msg: str, details: list[str] | None = None) -> dict[str, Any]:
+        out: dict[str, Any] = {"ok": False, "error": msg}
+        if details:
+            out["details"] = details
+        record_event(
+            "propose_term",
+            {
+                "ok": False,
+                "term": term_clean,
+                "category": category,
+                "submitted_by": submitted_by or "unknown",
+                "group_id": group_id,
+                "error": msg,
+                "details": details or [],
+                "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+            },
+            level="WARNING",
+            root=root,
+            log_dir=log_dir,
+        )
+        return out
 
-    # 校验正文是否触犯仓库写作规则
+    if not term_clean or not def_clean:
+        return _fail("term 和 definition 不能为空。")
+    if category not in VALID_CATEGORIES:
+        return _fail(f"无效分类 {category}，可选值：{sorted(VALID_CATEGORIES)}")
+
     text_errors = validate_reading_text(detail_clean or def_clean, label=term_clean)
     if text_errors:
-        return {"ok": False, "error": "正文未通过格式规范检查", "details": text_errors}
+        return _fail("正文未通过格式规范检查", details=text_errors)
 
     glossary = _read_json(root / GLOSSARY_REL)
     terms = glossary.get("terms", [])
     existing_by_id = {t["id"]: t for t in terms}
 
     if target_term_id and target_term_id not in existing_by_id:
-        return {"ok": False, "error": f"要补充的目标词条不存在：{target_term_id}"}
+        return _fail(f"要补充的目标词条不存在：{target_term_id}")
 
-    # 查重
     conflicts: list[dict[str, str]] = []
     check_names = {term_clean.lower(), *(a.lower() for a in alias_list)}
     for existing in terms:
@@ -434,6 +622,26 @@ def propose_term(
     proposals.append(record)
     _write_json(root / PROPOSALS_REL, proposals_doc)
 
+    record_event(
+        "propose_term",
+        {
+            "ok": True,
+            "proposal_id": proposal_id,
+            "action": record["action"],
+            "target_term_id": target_term_id,
+            "term": term_clean,
+            "aliases": alias_list,
+            "category": category,
+            "submitted_by": submitted_by or "unknown",
+            "group_id": group_id,
+            "conflict_ids": [c["id"] for c in conflicts],
+            "pending_duplicates": pending_duplicates,
+            "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+        },
+        root=root,
+        log_dir=log_dir,
+    )
+
     return {
         "ok": True,
         "proposal_id": proposal_id,
@@ -445,13 +653,23 @@ def propose_term(
     }
 
 
-def list_proposals(status: str = "pending", root: Path = ROOT) -> dict[str, Any]:
+def list_proposals(
+    status: str = "pending",
+    root: Path = ROOT,
+    log_dir: Path | None = None,
+) -> dict[str, Any]:
     """查看草案列表，默认仅显示 pending。"""
     proposals = _load_proposals(root).get("proposals", [])
     if status and status != "all":
         filtered = [p for p in proposals if p.get("review_status") == status]
     else:
         filtered = proposals
+    record_event(
+        "list_proposals",
+        {"status": status, "total": len(filtered)},
+        root=root,
+        log_dir=log_dir,
+    )
     return {"total": len(filtered), "status": status, "proposals": filtered}
 
 
@@ -462,23 +680,46 @@ def approve_proposal(
     override_id: str | None = None,
     mark_verified: bool = False,
     root: Path = ROOT,
+    log_dir: Path | None = None,
 ) -> dict[str, Any]:
     """管理员确认采纳后，将草案正式写入主知识库、来源目录和 qq-bots/terminology.json。"""
+    started = time.perf_counter()
+
+    def _fail(msg: str, details: list[str] | None = None) -> dict[str, Any]:
+        out: dict[str, Any] = {"ok": False, "error": msg}
+        if details:
+            out["details"] = details
+        record_event(
+            "approve_proposal",
+            {
+                "ok": False,
+                "proposal_id": proposal_id,
+                "reviewer": reviewer,
+                "error": msg,
+                "details": details or [],
+                "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+            },
+            level="WARNING",
+            root=root,
+            log_dir=log_dir,
+        )
+        return out
+
     if not (reviewer or "").strip():
-        return {"ok": False, "error": "必须提供审核管理员标识（reviewer）。"}
+        return _fail("必须提供审核管理员标识（reviewer）。")
 
     proposals_doc = _load_proposals(root)
     proposals = proposals_doc.get("proposals", [])
     target = next((p for p in proposals if p.get("proposal_id") == proposal_id), None)
     if target is None:
-        return {"ok": False, "error": f"未找到草案：{proposal_id}"}
+        return _fail(f"未找到草案：{proposal_id}")
     if target.get("review_status") != "pending":
-        return {"ok": False, "error": f"草案 {proposal_id} 当前状态为 {target.get('review_status')}，无法重复采纳。"}
+        return _fail(f"草案 {proposal_id} 当前状态为 {target.get('review_status')}，无法重复采纳。")
 
     entry = target["entry"]
     text_errors = validate_reading_text(entry.get("detailed_description", ""), label=entry["term"])
     if text_errors:
-        return {"ok": False, "error": "草案正文未通过规范检查，拒绝入库", "details": text_errors}
+        return _fail("草案正文未通过规范检查，拒绝入库", details=text_errors)
 
     glossary_path = root / GLOSSARY_REL
     sources_path = root / SOURCES_REL
@@ -516,7 +757,7 @@ def approve_proposal(
         tid = target["target_term_id"]
         g_term = next((t for t in glossary_terms if t["id"] == tid), None)
         if g_term is None:
-            return {"ok": False, "error": f"目标词条不存在：{tid}"}
+            return _fail(f"目标词条不存在：{tid}")
         ctx_id = f"qqbot-{proposal_id}"
         note = {
             "context_id": ctx_id,
@@ -551,9 +792,9 @@ def approve_proposal(
         desired_id = (override_id or entry.get("proposed_id") or "").strip()
         if desired_id:
             if desired_id in existing_ids:
-                return {"ok": False, "error": f"词条 ID 已存在：{desired_id}"}
+                return _fail(f"词条 ID 已存在：{desired_id}")
             if not re.fullmatch(r"[a-z0-9-]+", desired_id):
-                return {"ok": False, "error": f"词条 ID 只能使用小写字母、数字和连字符：{desired_id}"}
+                return _fail(f"词条 ID 只能使用小写字母、数字和连字符：{desired_id}")
             committed_id = desired_id
         else:
             committed_id = _slugify_id(entry["term"], existing_ids)
@@ -585,6 +826,24 @@ def approve_proposal(
     _write_json(qqbot_terms_path, qqbot_terms)
     _write_json(root / PROPOSALS_REL, proposals_doc)
 
+    record_event(
+        "approve_proposal",
+        {
+            "ok": True,
+            "proposal_id": proposal_id,
+            "action": target.get("action"),
+            "term": entry["term"],
+            "committed_term_id": committed_id,
+            "source_id": source_id,
+            "status": term_status,
+            "reviewer": reviewer,
+            "review_note": review_note,
+            "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+        },
+        root=root,
+        log_dir=log_dir,
+    )
+
     return {
         "ok": True,
         "proposal_id": proposal_id,
@@ -600,17 +859,45 @@ def reject_proposal(
     reviewer: str,
     reason: str = "",
     root: Path = ROOT,
+    log_dir: Path | None = None,
 ) -> dict[str, Any]:
     """管理员拒绝草案，仅更新草案状态，不改动正式知识库。"""
+    started = time.perf_counter()
     if not (reviewer or "").strip():
+        record_event(
+            "reject_proposal",
+            {"ok": False, "proposal_id": proposal_id, "error": "missing reviewer"},
+            level="WARNING",
+            root=root,
+            log_dir=log_dir,
+        )
         return {"ok": False, "error": "必须提供审核管理员标识（reviewer）。"}
 
     proposals_doc = _load_proposals(root)
     proposals = proposals_doc.get("proposals", [])
     target = next((p for p in proposals if p.get("proposal_id") == proposal_id), None)
     if target is None:
+        record_event(
+            "reject_proposal",
+            {"ok": False, "proposal_id": proposal_id, "reviewer": reviewer, "error": "not found"},
+            level="WARNING",
+            root=root,
+            log_dir=log_dir,
+        )
         return {"ok": False, "error": f"未找到草案：{proposal_id}"}
     if target.get("review_status") != "pending":
+        record_event(
+            "reject_proposal",
+            {
+                "ok": False,
+                "proposal_id": proposal_id,
+                "reviewer": reviewer,
+                "error": f"invalid status {target.get('review_status')}",
+            },
+            level="WARNING",
+            root=root,
+            log_dir=log_dir,
+        )
         return {"ok": False, "error": f"草案 {proposal_id} 当前状态为 {target.get('review_status')}，无法拒绝。"}
 
     target["review_status"] = "rejected"
@@ -619,11 +906,158 @@ def reject_proposal(
     target["review_note"] = reason
     _write_json(root / PROPOSALS_REL, proposals_doc)
 
+    record_event(
+        "reject_proposal",
+        {
+            "ok": True,
+            "proposal_id": proposal_id,
+            "term": target.get("entry", {}).get("term", ""),
+            "reviewer": reviewer,
+            "reason": reason,
+            "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+        },
+        root=root,
+        log_dir=log_dir,
+    )
+
     return {
         "ok": True,
         "proposal_id": proposal_id,
         "review_status": "rejected",
         "message": f"已拒绝草案 {proposal_id}，正式知识库未做修改。",
+    }
+
+
+def log_interaction(
+    user_message: str,
+    bot_reply: str = "",
+    *,
+    group_id: str = "",
+    user_id: str = "",
+    model: str = "",
+    tools_used: list[str] | None = None,
+    scan_hit_ids: list[str] | None = None,
+    latency_ms: float | None = None,
+    feedback: str = "",
+    note: str = "",
+    root: Path = ROOT,
+    log_dir: Path | None = None,
+) -> dict[str, Any]:
+    """供 QQ 群 Bot 宿主记录完整一轮对话、调用链与群友反馈，便于事后复盘优化。"""
+    entry = record_event(
+        "bot_interaction",
+        {
+            "group_id": group_id,
+            "user_id": user_id,
+            "model": model,
+            "user_message": user_message,
+            "bot_reply": bot_reply,
+            "tools_used": tools_used or [],
+            "scan_hit_ids": scan_hit_ids or [],
+            "latency_ms": latency_ms,
+            "feedback": feedback,
+            "note": note,
+        },
+        root=root,
+        log_dir=log_dir,
+    )
+    return {"ok": True, "logged_at": entry["timestamp"]}
+
+
+def summarize_logs(
+    days: int = 7,
+    top_n: int = 10,
+    root: Path = ROOT,
+    log_dir: Path | None = None,
+) -> dict[str, Any]:
+    """汇总最近 N 天日志：未命中查询、高频黑话、单字误报候选、草案统计与报错。"""
+    target_dir = resolve_log_dir(root=root, log_dir=log_dir)
+    if not target_dir.exists():
+        return {
+            "log_dir": str(target_dir),
+            "days": days,
+            "total_events": 0,
+            "event_counts": {},
+            "top_missed_queries": [],
+            "top_lookup_terms": [],
+            "top_scan_hits": [],
+            "ambiguous_single_chars": [],
+            "proposal_stats": {},
+            "recent_warnings_and_errors": [],
+        }
+
+    cutoff = _now_shanghai().date() - timedelta(days=max(1, days) - 1)
+    event_counts: Counter[str] = Counter()
+    missed_queries: Counter[str] = Counter()
+    lookup_hits: Counter[str] = Counter()
+    scan_hits: Counter[str] = Counter()
+    ambiguous_chars: Counter[str] = Counter()
+    proposal_stats: Counter[str] = Counter()
+    warnings_and_errors: list[dict[str, Any]] = []
+
+    for path in sorted(target_dir.glob("events-*.jsonl")):
+        match = re.fullmatch(r"events-(\d{4}-\d{2}-\d{2})\.jsonl", path.name)
+        if not match:
+            continue
+        file_date = datetime.strptime(match.group(1), "%Y-%m-%d").date()
+        if file_date < cutoff:
+            continue
+
+        for raw_line in path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+
+            etype = ev.get("event", "unknown")
+            event_counts[etype] += 1
+
+            if ev.get("level") in {"WARNING", "ERROR"} or ev.get("is_error"):
+                warnings_and_errors.append(
+                    {
+                        "timestamp": ev.get("timestamp"),
+                        "event": etype,
+                        "level": ev.get("level"),
+                        "error": ev.get("error") or ev.get("message") or "",
+                        "query": ev.get("query") or ev.get("term") or ev.get("tool") or "",
+                    }
+                )
+
+            if etype == "lookup_term":
+                if ev.get("found"):
+                    for tid in ev.get("matched_ids", []):
+                        lookup_hits[tid] += 1
+                elif ev.get("query"):
+                    missed_queries[str(ev["query"])] += 1
+            elif etype == "search_knowledge":
+                if ev.get("total", 0) == 0 and ev.get("query"):
+                    missed_queries[str(ev["query"])] += 1
+            elif etype == "scan_terms_in_text":
+                for tid in ev.get("hit_ids", []):
+                    scan_hits[tid] += 1
+                for ch in ev.get("ambiguous_single_chars", []):
+                    ambiguous_chars[ch] += 1
+            elif etype == "propose_term":
+                proposal_stats["submitted_ok" if ev.get("ok") else "submitted_rejected"] += 1
+            elif etype == "approve_proposal" and ev.get("ok"):
+                proposal_stats["approved"] += 1
+            elif etype == "reject_proposal" and ev.get("ok"):
+                proposal_stats["rejected"] += 1
+
+    return {
+        "log_dir": str(target_dir),
+        "days": days,
+        "total_events": sum(event_counts.values()),
+        "event_counts": dict(event_counts),
+        "top_missed_queries": [{"query": k, "count": v} for k, v in missed_queries.most_common(top_n)],
+        "top_lookup_terms": [{"id": k, "count": v} for k, v in lookup_hits.most_common(top_n)],
+        "top_scan_hits": [{"id": k, "count": v} for k, v in scan_hits.most_common(top_n)],
+        "ambiguous_single_chars": [{"char": k, "count": v} for k, v in ambiguous_chars.most_common(top_n)],
+        "proposal_stats": dict(proposal_stats),
+        "recent_warnings_and_errors": warnings_and_errors[-20:],
     }
 
 
@@ -735,6 +1169,37 @@ def get_function_schemas() -> list[dict[str, Any]]:
                 "required": ["proposal_id", "reviewer"],
             },
         },
+        {
+            "name": "log_bot_interaction",
+            "description": "记录一轮 QQ 群聊问答日志（用户原话、回复、调用工具及反馈），用于后续分析改进。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "user_message": {"type": "string", "description": "群友发送的原消息。"},
+                    "bot_reply": {"type": "string", "description": "机器人回复内容。"},
+                    "group_id": {"type": "string", "description": "QQ 群号。"},
+                    "user_id": {"type": "string", "description": "群友 QQ 号或昵称。"},
+                    "model": {"type": "string", "description": "使用的模型名。"},
+                    "tools_used": {"type": "array", "items": {"type": "string"}, "description": "本轮调用的工具名列表。"},
+                    "scan_hit_ids": {"type": "array", "items": {"type": "string"}, "description": "预扫描命中的词条 ID 列表。"},
+                    "latency_ms": {"type": "number", "description": "端到端耗时（毫秒）。"},
+                    "feedback": {"type": "string", "description": "群友或管理员反馈，如 答错了/准确/需补充。"},
+                    "note": {"type": "string", "description": "附加备注。"},
+                },
+                "required": ["user_message"],
+            },
+        },
+        {
+            "name": "get_log_summary",
+            "description": "汇总最近 N 天的运行日志，查看未命中查询、高频黑话、草案状态与错误记录。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "days": {"type": "integer", "description": "统计最近几天，默认 7。"},
+                    "top_n": {"type": "integer", "description": "榜单返回条数，默认 10。"},
+                },
+            },
+        },
     ]
 
 
@@ -785,6 +1250,20 @@ def _main(argv: list[str] | None = None) -> int:
     p_reject.add_argument("--reviewer", required=True)
     p_reject.add_argument("--reason", default="")
 
+    p_log = sub.add_parser("log-interaction", help="记录一次群聊对话日志")
+    p_log.add_argument("--user-message", required=True)
+    p_log.add_argument("--bot-reply", default="")
+    p_log.add_argument("--group-id", default="")
+    p_log.add_argument("--user-id", default="")
+    p_log.add_argument("--model", default="")
+    p_log.add_argument("--tools-used", nargs="*", default=[])
+    p_log.add_argument("--feedback", default="")
+    p_log.add_argument("--note", default="")
+
+    p_stats = sub.add_parser("log-stats", help="查看近期日志汇总（未命中查询、高频黑话、错误等）")
+    p_stats.add_argument("--days", type=int, default=7)
+    p_stats.add_argument("--top", type=int, default=10)
+
     sub.add_parser("schema", help="输出 Function Calling 工具声明 JSON")
 
     args = parser.parse_args(argv)
@@ -821,6 +1300,19 @@ def _main(argv: list[str] | None = None) -> int:
         )
     elif args.cmd == "reject":
         res = reject_proposal(args.proposal_id, reviewer=args.reviewer, reason=args.reason)
+    elif args.cmd == "log-interaction":
+        res = log_interaction(
+            user_message=args.user_message,
+            bot_reply=args.bot_reply,
+            group_id=args.group_id,
+            user_id=args.user_id,
+            model=args.model,
+            tools_used=args.tools_used,
+            feedback=args.feedback,
+            note=args.note,
+        )
+    elif args.cmd == "log-stats":
+        res = summarize_logs(days=args.days, top_n=args.top)
     else:
         res = get_function_schemas()
 

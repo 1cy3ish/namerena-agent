@@ -1,6 +1,7 @@
-"""Tests for QQ bot knowledge retrieval, text scanning, staged proposals, and MCP server."""
+"""Tests for QQ bot knowledge retrieval, text scanning, staged proposals, logging, and MCP server."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -14,7 +15,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "mcp"))
 
 import qqbot_knowledge as kb  # noqa: E402
-import server as mcp_server  # noqa: E402
 import validate_knowledge as validator  # noqa: E402
 
 
@@ -29,40 +29,44 @@ def make_sandbox(destination: Path) -> None:
 
 class QQBotKnowledgeTests(unittest.TestCase):
     def test_lookup_and_search_and_source(self) -> None:
-        res = kb.lookup_term("符木")
-        self.assertTrue(res["found"])
-        self.assertEqual(res["match_type"], "exact")
-        self.assertEqual(res["matches"][0]["id"], "humu")
+        with tempfile.TemporaryDirectory() as tmp_log:
+            log_dir = Path(tmp_log)
+            res = kb.lookup_term("符木", log_dir=log_dir)
+            self.assertTrue(res["found"])
+            self.assertEqual(res["match_type"], "exact")
+            self.assertEqual(res["matches"][0]["id"], "humu")
 
-        alias_res = kb.lookup_term("CQP")
-        self.assertTrue(alias_res["found"])
-        self.assertEqual(alias_res["matches"][0]["id"], "tswn-cqp")
+            alias_res = kb.lookup_term("CQP", log_dir=log_dir)
+            self.assertTrue(alias_res["found"])
+            self.assertEqual(alias_res["matches"][0]["id"], "tswn-cqp")
 
-        miss = kb.lookup_term("根本不存在的黑话XYZ")
-        self.assertFalse(miss["found"])
-        self.assertEqual(miss["matches"], [])
+            miss = kb.lookup_term("根本不存在的黑话XYZ", log_dir=log_dir)
+            self.assertFalse(miss["found"])
+            self.assertEqual(miss["matches"], [])
 
-        search_res = kb.search_knowledge("冰冻 物理免疫", category="boss", limit=5)
-        self.assertGreater(search_res["total"], 0)
-        self.assertEqual(search_res["results"][0]["id"], "boss-aokiji")
+            search_res = kb.search_knowledge("冰冻 物理免疫", category="boss", limit=5, log_dir=log_dir)
+            self.assertGreater(search_res["total"], 0)
+            self.assertEqual(search_res["results"][0]["id"], "boss-aokiji")
 
-        src = kb.get_source("official-guide")
-        self.assertTrue(src["found"])
-        self.assertIn("deepmess.com", src["source"]["url"])
+            src = kb.get_source("official-guide", log_dir=log_dir)
+            self.assertTrue(src["found"])
+            self.assertIn("deepmess.com", src["source"]["url"])
 
     def test_scan_terms_in_text_avoids_false_positives(self) -> None:
-        res = kb.scan_terms_in_text("I am happy today, 打这把 cqp 又符木了，群友在卖牢")
-        hit_ids = {h["id"] for h in res["hits"]}
-        self.assertIn("tswn-cqp", hit_ids)
-        self.assertIn("humu", hit_ids)
-        self.assertIn("liebao", hit_ids)
-        # "happy" 不应该误触发 "pp"
-        self.assertNotIn("normal-team-rating", hit_ids)
+        with tempfile.TemporaryDirectory() as tmp_log:
+            log_dir = Path(tmp_log)
+            res = kb.scan_terms_in_text("I am happy today, 打这把 cqp 又符木了，群友在卖牢", log_dir=log_dir)
+            hit_ids = {h["id"] for h in res["hits"]}
+            self.assertIn("tswn-cqp", hit_ids)
+            self.assertIn("humu", hit_ids)
+            self.assertIn("liebao", hit_ids)
+            # "happy" 不应该误触发 "pp"
+            self.assertNotIn("normal-team-rating", hit_ids)
 
-        single = kb.scan_terms_in_text("这个号在哪个区")
-        self.assertIn("号", single["ambiguous_single_chars"])
-        self.assertIn("区", single["ambiguous_single_chars"])
-        self.assertEqual(single["hits"], [])
+            single = kb.scan_terms_in_text("这个号在哪个区", log_dir=log_dir)
+            self.assertIn("号", single["ambiguous_single_chars"])
+            self.assertIn("区", single["ambiguous_single_chars"])
+            self.assertEqual(single["hits"], [])
 
     def test_propose_approve_and_reject_isolation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -141,33 +145,91 @@ class QQBotKnowledgeTests(unittest.TestCase):
             with patch.object(validator, "ROOT", root), patch.object(sys, "argv", ["validate_knowledge.py"]):
                 validator.main()
 
+    def test_logging_and_summary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_sandbox(root)
+
+            kb.lookup_term("符木", root=root)
+            kb.lookup_term("完全没收录的黑话A", root=root)
+            kb.lookup_term("完全没收录的黑话A", root=root)
+            kb.scan_terms_in_text("这波 cqp 的号真入", root=root)
+            kb.propose_term(
+                term="违规草案",
+                definition="带了文件名的违规内容。",
+                detailed_description="见 foo.json 说明。",
+                root=root,
+            )
+            kb.log_interaction(
+                user_message="完全没收录的黑话A啥意思",
+                bot_reply="知识库暂未收录，请补充原话。",
+                group_id="100001",
+                user_id="200002",
+                model="gemini-3.8-flash",
+                tools_used=["lookup_term"],
+                latency_ms=420.5,
+                feedback="需补充",
+                root=root,
+            )
+
+            log_dir = root / ".qqbot-logs"
+            self.assertTrue((log_dir / "qqbot.log").is_file())
+            jsonl_files = list(log_dir.glob("events-*.jsonl"))
+            self.assertEqual(len(jsonl_files), 1)
+            text_log = (log_dir / "qqbot.log").read_text(encoding="utf-8")
+            self.assertIn("event=bot_interaction", text_log)
+
+            summary = kb.summarize_logs(days=7, root=root)
+            self.assertEqual(summary["event_counts"]["lookup_term"], 3)
+            self.assertEqual(summary["event_counts"]["bot_interaction"], 1)
+            self.assertEqual(summary["top_missed_queries"][0], {"query": "完全没收录的黑话A", "count": 2})
+            self.assertEqual(summary["top_scan_hits"][0]["id"], "tswn-cqp")
+            self.assertEqual(summary["proposal_stats"]["submitted_rejected"], 1)
+            self.assertGreaterEqual(len(summary["recent_warnings_and_errors"]), 1)
+
     def test_mcp_stdio_server(self) -> None:
-        init_req = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}
-        list_req = {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
-        call_req = {
-            "jsonrpc": "2.0",
-            "id": 3,
-            "method": "tools/call",
-            "params": {"name": "lookup_term", "arguments": {"query": "青雉"}},
-        }
-        stdin_payload = "\n".join(json.dumps(r, ensure_ascii=False) for r in (init_req, list_req, call_req)) + "\n"
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "mcp/server.py")],
-            input=stdin_payload,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=True,
-        )
-        lines = [json.loads(line) for line in proc.stdout.strip().splitlines()]
-        self.assertEqual(len(lines), 3)
-        self.assertEqual(lines[0]["result"]["serverInfo"]["name"], "namerena-knowledge")
-        tool_names = {t["name"] for t in lines[1]["result"]["tools"]}
-        self.assertIn("propose_term", tool_names)
-        self.assertIn("approve_proposal", tool_names)
-        payload = json.loads(lines[2]["result"]["content"][0]["text"])
-        self.assertTrue(payload["found"])
-        self.assertEqual(payload["matches"][0]["id"], "boss-aokiji")
+        with tempfile.TemporaryDirectory() as tmp_log:
+            init_req = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}
+            list_req = {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
+            call_req = {
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {"name": "lookup_term", "arguments": {"query": "青雉"}},
+            }
+            stats_req = {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {"name": "get_log_summary", "arguments": {"days": 7}},
+            }
+            stdin_payload = (
+                "\n".join(json.dumps(r, ensure_ascii=False) for r in (init_req, list_req, call_req, stats_req)) + "\n"
+            )
+            env = {**os.environ, "NAMERENA_LOG_DIR": tmp_log}
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "mcp/server.py")],
+                input=stdin_payload,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                env=env,
+                check=True,
+            )
+            lines = [json.loads(line) for line in proc.stdout.strip().splitlines()]
+            self.assertEqual(len(lines), 4)
+            self.assertEqual(lines[0]["result"]["serverInfo"]["name"], "namerena-knowledge")
+            tool_names = {t["name"] for t in lines[1]["result"]["tools"]}
+            self.assertIn("propose_term", tool_names)
+            self.assertIn("approve_proposal", tool_names)
+            self.assertIn("log_bot_interaction", tool_names)
+            self.assertIn("get_log_summary", tool_names)
+            payload = json.loads(lines[2]["result"]["content"][0]["text"])
+            self.assertTrue(payload["found"])
+            self.assertEqual(payload["matches"][0]["id"], "boss-aokiji")
+            stats_payload = json.loads(lines[3]["result"]["content"][0]["text"])
+            self.assertGreaterEqual(stats_payload["total_events"], 4)
+            self.assertIn("tools/call lookup_term ok", proc.stderr)
 
 
 if __name__ == "__main__":

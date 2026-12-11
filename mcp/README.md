@@ -1,6 +1,6 @@
 # MCP 接入与知识工具
 
-本目录提供基于 Python 标准库实现的轻量 stdio MCP server（[server.py](server.py)），底层复用 [qqbot_knowledge.py](../scripts/qqbot_knowledge.py) 读取与维护 `knowledge/` 共享知识，无需额外安装第三方依赖。
+本目录提供基于 Python 标准库实现的轻量 stdio MCP server（[server.py](server.py)），底层复用 [qqbot_knowledge.py](../scripts/qqbot_knowledge.py) 读取、记录与维护 `knowledge/` 共享知识，无需额外安装第三方依赖。
 
 ## 启动方式
 
@@ -8,12 +8,13 @@
 python3 mcp/server.py
 ```
 
-如果需要直接导出 Gemini / OpenAI Function Calling 工具声明 JSON，或通过命令行测试：
+如果需要直接导出 Gemini / OpenAI Function Calling 工具声明 JSON，或通过命令行测试与查看日志：
 
 ```bash
 python3 scripts/qqbot_knowledge.py schema
 python3 scripts/qqbot_knowledge.py lookup 符木
 python3 scripts/qqbot_knowledge.py scan "这波 cqp 又符木了，白板号也能打"
+python3 scripts/qqbot_knowledge.py log-stats --days 7
 ```
 
 ## 已提供工具
@@ -28,6 +29,16 @@ python3 scripts/qqbot_knowledge.py scan "这波 cqp 又符木了，白板号也�
 | `list_proposals` | 只读 | 查看待审核、已采纳或已拒绝的草案列表 |
 | `approve_proposal` | 管理员写入 | 仅在管理员明确确认采纳后，将草案正式写入 `glossary.json`、`sources.json` 与 `qq-bots/terminology.json` |
 | `reject_proposal` | 管理员审核 | 将指定草案标记为已拒绝，不改动正式知识库 |
+| `log_bot_interaction` | 日志写入 | 记录一轮群聊对话（群友消息、Bot 回复、调用工具、命中黑话、耗时及反馈），方便事后调优 |
+| `get_log_summary` | 只读 | 汇总最近 N 天日志：未命中查询榜、高频词、单字触发情况、草案转化与报错 |
+
+## 运行日志说明
+
+所有工具调用与 MCP 请求都会自动写入 `.qqbot-logs/`（已在 `.gitignore` 中忽略，可通过环境变量 `NAMERENA_LOG_DIR` 修改目录）：
+
+- `.qqbot-logs/events-YYYY-MM-DD.jsonl`：按天切分的结构化 JSONL 事件日志（含时间戳、耗时、未命中查询、扫描命中、草案审核轨迹、对话反馈、错误等），方便脚本分析缺失词条。
+- `.qqbot-logs/qqbot.log`：人类可读的文本滚动日志（单文件 5MB、保留 5 份）。
+- `mcp/server.py` 还会把调用摘要和异常打到 `stderr`，不影响 `stdout` 的 JSON-RPC 通信。
 
 ## 边界说明
 

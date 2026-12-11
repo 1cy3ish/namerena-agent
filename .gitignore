@@ -33,3 +33,7 @@ Desktop.ini
 
 # Wiki runtime locks and crash-recovery journal (not knowledge)
 .wiki-state/
+
+# QQ bot runtime and telemetry logs
+.qqbot-logs/
+

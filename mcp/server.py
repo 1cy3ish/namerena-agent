@@ -1,9 +1,11 @@
-"""基于 Python 标准库的轻量 stdio MCP Server，暴露 namerena 知识检索与草案管理工具。"""
+"""基于 Python 标准库的轻量 stdio MCP Server，暴露 namerena 知识检索、草案管理与日志工具。"""
 
 from __future__ import annotations
 
 import json
+import logging
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +22,14 @@ SERVER_INFO = {
 }
 
 PROTOCOL_VERSION = "2024-11-05"
+
+_stderr_logger = logging.getLogger("namerena.mcp")
+if not _stderr_logger.handlers:
+    _stderr_logger.setLevel(logging.INFO)
+    _stderr_logger.propagate = False
+    _h = logging.StreamHandler(sys.stderr)
+    _h.setFormatter(logging.Formatter("%(asctime)s [MCP %(levelname)s] %(message)s"))
+    _stderr_logger.addHandler(_h)
 
 
 def _dispatch_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
@@ -71,19 +81,39 @@ def _dispatch_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             reviewer=arguments.get("reviewer", ""),
             reason=arguments.get("reason", ""),
         )
+    if name == "log_bot_interaction":
+        return kb.log_interaction(
+            user_message=arguments.get("user_message", ""),
+            bot_reply=arguments.get("bot_reply", ""),
+            group_id=arguments.get("group_id", ""),
+            user_id=arguments.get("user_id", ""),
+            model=arguments.get("model", ""),
+            tools_used=arguments.get("tools_used"),
+            scan_hit_ids=arguments.get("scan_hit_ids"),
+            latency_ms=arguments.get("latency_ms"),
+            feedback=arguments.get("feedback", ""),
+            note=arguments.get("note", ""),
+        )
+    if name == "get_log_summary":
+        return kb.summarize_logs(
+            days=arguments.get("days", 7),
+            top_n=arguments.get("top_n", 10),
+        )
     raise KeyError(f"Unknown tool: {name}")
 
 
 def handle_request(request: dict[str, Any]) -> dict[str, Any] | None:
+    started = time.perf_counter()
     req_id = request.get("id")
     method = request.get("method", "")
     params = request.get("params") or {}
 
     if method == "notifications/initialized":
+        kb.record_event("mcp_request", {"method": method, "id": req_id})
         return None
 
     if method == "initialize":
-        return {
+        resp = {
             "jsonrpc": "2.0",
             "id": req_id,
             "result": {
@@ -92,6 +122,8 @@ def handle_request(request: dict[str, Any]) -> dict[str, Any] | None:
                 "serverInfo": SERVER_INFO,
             },
         }
+        kb.record_event("mcp_request", {"method": method, "id": req_id, "duration_ms": round((time.perf_counter() - started) * 1000, 2)})
+        return resp
 
     if method == "ping":
         return {"jsonrpc": "2.0", "id": req_id, "result": {}}
@@ -105,6 +137,7 @@ def handle_request(request: dict[str, Any]) -> dict[str, Any] | None:
             }
             for schema in kb.get_function_schemas()
         ]
+        kb.record_event("mcp_request", {"method": method, "id": req_id, "tool_count": len(tools)})
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools}}
 
     if method == "tools/call":
@@ -112,6 +145,18 @@ def handle_request(request: dict[str, Any]) -> dict[str, Any] | None:
         arguments = params.get("arguments") or {}
         try:
             payload = _dispatch_tool(tool_name, arguments)
+            elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+            _stderr_logger.info("tools/call %s ok (%.2f ms)", tool_name, elapsed_ms)
+            kb.record_event(
+                "mcp_tool_call",
+                {
+                    "id": req_id,
+                    "tool": tool_name,
+                    "arg_keys": sorted(arguments.keys()),
+                    "is_error": False,
+                    "duration_ms": elapsed_ms,
+                },
+            )
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
@@ -126,6 +171,20 @@ def handle_request(request: dict[str, Any]) -> dict[str, Any] | None:
                 },
             }
         except Exception as exc:  # noqa: BLE001
+            elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+            _stderr_logger.warning("tools/call %s failed: %s (%.2f ms)", tool_name, exc, elapsed_ms)
+            kb.record_event(
+                "mcp_tool_call",
+                {
+                    "id": req_id,
+                    "tool": tool_name,
+                    "arg_keys": sorted(arguments.keys()),
+                    "is_error": True,
+                    "error": str(exc),
+                    "duration_ms": elapsed_ms,
+                },
+                level="ERROR",
+            )
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
@@ -138,6 +197,7 @@ def handle_request(request: dict[str, Any]) -> dict[str, Any] | None:
     if req_id is None:
         return None
 
+    kb.record_event("mcp_request", {"method": method, "id": req_id, "is_error": True, "error": "Method not found"}, level="WARNING")
     return {
         "jsonrpc": "2.0",
         "id": req_id,
@@ -146,6 +206,7 @@ def handle_request(request: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def main() -> int:
+    _stderr_logger.info("Starting namerena-knowledge MCP stdio server")
     for line in sys.stdin:
         raw = line.strip()
         if not raw:
@@ -153,6 +214,8 @@ def main() -> int:
         try:
             req = json.loads(raw)
         except json.JSONDecodeError as exc:
+            _stderr_logger.warning("JSON parse error: %s", exc)
+            kb.record_event("mcp_parse_error", {"error": str(exc)}, level="ERROR")
             resp = {
                 "jsonrpc": "2.0",
                 "id": None,
