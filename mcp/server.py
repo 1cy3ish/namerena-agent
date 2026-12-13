@@ -70,6 +70,24 @@ def _dispatch_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             target_term_id=arguments.get("target_term_id"),
             proposed_id=arguments.get("proposed_id"),
         )
+    if name == "capture_unknown":
+        return kb.capture_unknown(
+            term=arguments.get("term", ""),
+            note=arguments.get("note", ""),
+            submitted_by=arguments.get("submitted_by", ""),
+            group_id=arguments.get("group_id", ""),
+            raw_context=arguments.get("raw_context", ""),
+            question=arguments.get("question", ""),
+        )
+    if name == "complete_proposal":
+        return kb.complete_proposal(
+            proposal_id=arguments.get("proposal_id", ""),
+            definition=arguments.get("definition", ""),
+            detailed_description=arguments.get("detailed_description", ""),
+            aliases=arguments.get("aliases"),
+            category=arguments.get("category", "community"),
+            notes=arguments.get("notes", ""),
+        )
     if name == "list_proposals":
         return kb.list_proposals(status=arguments.get("status", "pending"))
     if name == "approve_proposal":

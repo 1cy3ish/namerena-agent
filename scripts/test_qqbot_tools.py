@@ -178,6 +178,56 @@ class QQBotKnowledgeTests(unittest.TestCase):
             plain = kb.lookup_term("符木", log_dir=log_dir)
             self.assertFalse(plain.get("advanced_mechanics_available", False))
 
+    def test_capture_unknown_then_complete(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_sandbox(root)
+            glossary_before = (root / "knowledge/glossary.json").read_bytes()
+
+            gap = kb.capture_unknown(
+                term="测试生词乙",
+                note="群友用它形容运气特别差的一次测号",
+                question="这是指运气还是指号？",
+                submitted_by="123456",
+                group_id="999888",
+                raw_context="今天又测试生词乙了",
+                root=root,
+            )
+            self.assertTrue(gap["ok"], gap)
+            self.assertEqual(gap["review_status"], "needs_info")
+
+            # 重复登记应返回同一条，不新建
+            again = kb.capture_unknown(term="测试生词乙", root=root)
+            self.assertTrue(again["ok"])
+            self.assertTrue(again["duplicate"])
+            self.assertEqual(again["proposal_id"], gap["proposal_id"])
+
+            # 已收录的词不应被当作未知词
+            known = kb.capture_unknown(term="符木", root=root)
+            self.assertFalse(known["ok"])
+
+            # needs_info 不能直接采纳
+            blocked = kb.approve_proposal(gap["proposal_id"], reviewer="admin01", root=root)
+            self.assertFalse(blocked["ok"])
+
+            done = kb.complete_proposal(
+                gap["proposal_id"],
+                definition="群友用来形容测号运气极差的一次体验。",
+                detailed_description="群聊语境下多用于自嘲，与号本身的强度无关。",
+                root=root,
+            )
+            self.assertTrue(done["ok"], done)
+            self.assertEqual(done["review_status"], "pending")
+            self.assertEqual((root / "knowledge/glossary.json").read_bytes(), glossary_before)
+
+            approved = kb.approve_proposal(gap["proposal_id"], reviewer="admin01", root=root)
+            self.assertTrue(approved["ok"], approved)
+            found = kb.lookup_term("测试生词乙", root=root)
+            self.assertTrue(found["found"])
+
+            with patch.object(validator, "ROOT", root), patch.object(sys, "argv", ["validate_knowledge.py"]):
+                validator.main()
+
     def test_logging_and_summary(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -258,6 +308,8 @@ class QQBotKnowledgeTests(unittest.TestCase):
             self.assertIn("propose_term", tool_names)
             self.assertIn("approve_proposal", tool_names)
             self.assertIn("lookup_mechanics", tool_names)
+            self.assertIn("capture_unknown", tool_names)
+            self.assertIn("complete_proposal", tool_names)
             self.assertIn("log_bot_interaction", tool_names)
             self.assertIn("get_log_summary", tool_names)
             payload = json.loads(lines[2]["result"]["content"][0]["text"])

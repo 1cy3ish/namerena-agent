@@ -29,6 +29,8 @@ python3 scripts/qqbot_knowledge.py log-stats --days 7
 | `lookup_mechanics` | 只读 | 查询技能或通用战斗机制的进阶细节（判定、命中公式、数值、叠加、例外）；群友只问「是什么」时不要用它 |
 | `scan_terms_in_text` | 只读 | 扫描一段群聊消息中的黑话与缩写，返回轻量定义（自动跳过单字高频日常字以减少误报） |
 | `propose_term` | 暂存写入 | 将群友提供的新黑话或补充写入独立草案文件 `knowledge/community/qq-bots/pending-proposals.json`，**不改正式知识库** |
+| `capture_unknown` | 暂存写入 | 遇到看不懂的新说法时先记录线索（词、原句、说话人、待问问题），不需要已知含义 |
+| `complete_proposal` | 暂存写入 | 群友补充解释后，把 `needs_info` 记录补全成可审核草案 |
 | `list_proposals` | 只读 | 查看待审核、已采纳或已拒绝的草案列表 |
 | `approve_proposal` | 管理员写入 | 仅在管理员明确确认采纳后，将草案正式写入 `glossary.json`、`sources.json` 与 `qq-bots/terminology.json` |
 | `reject_proposal` | 管理员审核 | 将指定草案标记为已拒绝，不改动正式知识库 |

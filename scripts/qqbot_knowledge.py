@@ -765,6 +765,163 @@ def propose_term(
     }
 
 
+def capture_unknown(
+    term: str,
+    note: str = "",
+    submitted_by: str = "",
+    group_id: str = "",
+    raw_context: str = "",
+    question: str = "",
+    root: Path = ROOT,
+    log_dir: Path | None = None,
+) -> dict[str, Any]:
+    """记录一个「还没弄懂」的新说法：只登记线索，等群友补充或管理员补全后再转成正式草案。
+
+    用于知识库残缺阶段先把没接住的词存下来，避免只回一句「没收录」就丢掉。
+    """
+    started = time.perf_counter()
+    term_clean = (term or "").strip()
+    if not term_clean:
+        return {"ok": False, "error": "term 不能为空。"}
+
+    glossary = _read_json(root / GLOSSARY_REL)
+    existing = next(
+        (t for t in glossary.get("terms", []) if t["term"] == term_clean or term_clean in t.get("aliases", [])),
+        None,
+    )
+    if existing:
+        return {
+            "ok": False,
+            "error": f"「{term_clean}」已收录为 {existing['id']}，请改用 lookup_term 或 propose_term（补充解释）。",
+            "existing_term_id": existing["id"],
+        }
+
+    proposals_doc = _load_proposals(root)
+    proposals = proposals_doc.setdefault("proposals", [])
+    for p in proposals:
+        if p.get("entry", {}).get("term") == term_clean and p.get("review_status") in {"needs_info", "pending"}:
+            record_event(
+                "capture_unknown",
+                {"term": term_clean, "duplicate_of": p["proposal_id"], "submitted_by": submitted_by or "unknown"},
+                root=root,
+                log_dir=log_dir,
+            )
+            return {
+                "ok": True,
+                "duplicate": True,
+                "proposal_id": p["proposal_id"],
+                "review_status": p["review_status"],
+                "message": "这个词已经有未结案的记录了，可以直接在该草案上补充解释，不要重复登记。",
+            }
+
+    date_tag = _now_shanghai().strftime("%Y%m%d")
+    seq = sum(1 for p in proposals if p.get("proposal_id", "").startswith(f"prop-{date_tag}-")) + 1
+    proposal_id = f"prop-{date_tag}-{seq:03d}"
+
+    record = {
+        "proposal_id": proposal_id,
+        "action": "create",
+        "target_term_id": None,
+        "review_status": "needs_info",
+        "submitted_at": _now_shanghai().isoformat(timespec="seconds"),
+        "submitted_by": submitted_by or "unknown",
+        "group_id": group_id or "",
+        "raw_context": raw_context or "",
+        "follow_up_question": question or "",
+        "entry": {
+            "proposed_id": "",
+            "term": term_clean,
+            "aliases": [],
+            "definition": "",
+            "detailed_description": (note or "").strip(),
+            "category": "community",
+            "outdated": False,
+        },
+        "conflicts_detected": [],
+        "reviewed_by": None,
+        "reviewed_at": None,
+        "review_note": "",
+        "committed_term_id": None,
+    }
+    proposals.append(record)
+    _write_json(root / PROPOSALS_REL, proposals_doc)
+
+    record_event(
+        "capture_unknown",
+        {
+            "ok": True,
+            "proposal_id": proposal_id,
+            "term": term_clean,
+            "submitted_by": submitted_by or "unknown",
+            "group_id": group_id,
+            "has_note": bool(note),
+            "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+        },
+        root=root,
+        log_dir=log_dir,
+    )
+
+    return {
+        "ok": True,
+        "proposal_id": proposal_id,
+        "review_status": "needs_info",
+        "message": "已记下这个词的线索；等群友补充含义后，用 complete_proposal 补全，再由管理员采纳。",
+    }
+
+
+def complete_proposal(
+    proposal_id: str,
+    definition: str,
+    detailed_description: str = "",
+    aliases: list[str] | None = None,
+    category: str = "community",
+    notes: str = "",
+    root: Path = ROOT,
+    log_dir: Path | None = None,
+) -> dict[str, Any]:
+    """把 needs_info 的草案补全为可审核的 pending 草案。"""
+    def_clean = (definition or "").strip()
+    if not def_clean:
+        return {"ok": False, "error": "definition 不能为空。"}
+    if category not in VALID_CATEGORIES:
+        return {"ok": False, "error": f"无效分类 {category}"}
+
+    text_errors = validate_reading_text((detailed_description or def_clean), label="definition")
+    if text_errors:
+        return {"ok": False, "error": "正文未通过格式规范检查", "details": text_errors}
+
+    proposals_doc = _load_proposals(root)
+    proposals = proposals_doc.get("proposals", [])
+    target = next((p for p in proposals if p.get("proposal_id") == proposal_id), None)
+    if target is None:
+        return {"ok": False, "error": f"未找到草案：{proposal_id}"}
+    if target.get("review_status") != "needs_info":
+        return {"ok": False, "error": f"草案当前状态为 {target.get('review_status')}，不需要补全。"}
+
+    target["entry"]["definition"] = def_clean
+    target["entry"]["detailed_description"] = (detailed_description or "").strip()
+    if aliases:
+        target["entry"]["aliases"] = [a.strip() for a in aliases if a and a.strip()]
+    target["entry"]["category"] = category
+    if notes:
+        target["review_note"] = notes
+    target["review_status"] = "pending"
+    _write_json(root / PROPOSALS_REL, proposals_doc)
+
+    record_event(
+        "complete_proposal",
+        {"ok": True, "proposal_id": proposal_id, "term": target["entry"]["term"], "category": category},
+        root=root,
+        log_dir=log_dir,
+    )
+    return {
+        "ok": True,
+        "proposal_id": proposal_id,
+        "review_status": "pending",
+        "message": "已补全草案，等管理员用 approve_proposal 采纳。",
+    }
+
+
 def list_proposals(
     status: str = "pending",
     root: Path = ROOT,
@@ -825,6 +982,8 @@ def approve_proposal(
     target = next((p for p in proposals if p.get("proposal_id") == proposal_id), None)
     if target is None:
         return _fail(f"未找到草案：{proposal_id}")
+    if target.get("review_status") == "needs_info":
+        return _fail("这条草案还缺解释（needs_info），先用 complete_proposal 补全定义。")
     if target.get("review_status") != "pending":
         return _fail(f"草案 {proposal_id} 当前状态为 {target.get('review_status')}，无法重复采纳。")
 
@@ -997,7 +1156,7 @@ def reject_proposal(
             log_dir=log_dir,
         )
         return {"ok": False, "error": f"未找到草案：{proposal_id}"}
-    if target.get("review_status") != "pending":
+    if target.get("review_status") not in {"pending", "needs_info"}:
         record_event(
             "reject_proposal",
             {
@@ -1162,6 +1321,10 @@ def summarize_logs(
                     missed_queries[str(ev["query"])] += 1
             elif etype == "propose_term":
                 proposal_stats["submitted_ok" if ev.get("ok") else "submitted_rejected"] += 1
+            elif etype == "capture_unknown" and ev.get("ok"):
+                proposal_stats["duplicate_gap" if ev.get("duplicate") else "captured_gap"] += 1
+            elif etype == "complete_proposal" and ev.get("ok"):
+                proposal_stats["completed"] += 1
             elif etype == "approve_proposal" and ev.get("ok"):
                 proposal_stats["approved"] += 1
             elif etype == "reject_proposal" and ev.get("ok"):
@@ -1263,6 +1426,38 @@ def get_function_schemas() -> list[dict[str, Any]]:
                     "target_term_id": {"type": "string", "description": "如果是补充已有词条，填目标词条 ID；新词条留空。"},
                 },
                 "required": ["term", "definition"],
+            },
+        },
+        {
+            "name": "capture_unknown",
+            "description": "遇到自己看不懂、知识库也没收录的新说法时，先把词和线索记下来（不要求已经知道含义），避免只回一句「没收录」。记录后可继续向群友提问，等弄清含义再用 complete_proposal 补全。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "term": {"type": "string", "description": "没看懂的那个词或短语原文。"},
+                    "note": {"type": "string", "description": "目前听到的线索：出现在什么句子、被用来形容什么。"},
+                    "question": {"type": "string", "description": "你打算追问群友的问题。"},
+                    "submitted_by": {"type": "string", "description": "说这个词的群友 QQ 号或昵称。"},
+                    "group_id": {"type": "string", "description": "来源 QQ 群号。"},
+                    "raw_context": {"type": "string", "description": "原句摘录。"},
+                },
+                "required": ["term"],
+            },
+        },
+        {
+            "name": "complete_proposal",
+            "description": "群友补充解释后，把 needs_info 的记录补全成可审核草案（仍不直接写入知识库）。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "proposal_id": {"type": "string", "description": "capture_unknown 返回的草案 ID。"},
+                    "definition": {"type": "string", "description": "补全后的 1~2 句简明定义。"},
+                    "detailed_description": {"type": "string", "description": "可选详细解释。"},
+                    "aliases": {"type": "array", "items": {"type": "string"}, "description": "别名列表。"},
+                    "category": {"type": "string", "description": "分类，默认 community。"},
+                    "notes": {"type": "string", "description": "补全说明或待核实点。"},
+                },
+                "required": ["proposal_id", "definition"],
             },
         },
         {
@@ -1375,6 +1570,22 @@ def _main(argv: list[str] | None = None) -> int:
     p_list = sub.add_parser("list-proposals", help="查看待审草案")
     p_list.add_argument("--status", default="pending")
 
+    p_gap = sub.add_parser("capture", help="记录一个还没弄懂的新说法（needs_info）")
+    p_gap.add_argument("--term", required=True)
+    p_gap.add_argument("--note", default="")
+    p_gap.add_argument("--question", default="")
+    p_gap.add_argument("--submitted-by", default="")
+    p_gap.add_argument("--group-id", default="")
+    p_gap.add_argument("--raw-context", default="")
+
+    p_complete = sub.add_parser("complete", help="补全 needs_info 草案")
+    p_complete.add_argument("proposal_id")
+    p_complete.add_argument("--definition", required=True)
+    p_complete.add_argument("--detail", default="")
+    p_complete.add_argument("--aliases", nargs="*", default=[])
+    p_complete.add_argument("--category", default="community")
+    p_complete.add_argument("--notes", default="")
+
     p_approve = sub.add_parser("approve", help="管理员确认采纳草案入库")
     p_approve.add_argument("proposal_id")
     p_approve.add_argument("--reviewer", required=True)
@@ -1429,6 +1640,24 @@ def _main(argv: list[str] | None = None) -> int:
         )
     elif args.cmd == "list-proposals":
         res = list_proposals(status=args.status)
+    elif args.cmd == "capture":
+        res = capture_unknown(
+            term=args.term,
+            note=args.note,
+            question=args.question,
+            submitted_by=args.submitted_by,
+            group_id=args.group_id,
+            raw_context=args.raw_context,
+        )
+    elif args.cmd == "complete":
+        res = complete_proposal(
+            args.proposal_id,
+            definition=args.definition,
+            detailed_description=args.detail,
+            aliases=args.aliases,
+            category=args.category,
+            notes=args.notes,
+        )
     elif args.cmd == "approve":
         res = approve_proposal(
             args.proposal_id,
