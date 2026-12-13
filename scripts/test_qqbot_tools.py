@@ -145,6 +145,39 @@ class QQBotKnowledgeTests(unittest.TestCase):
             with patch.object(validator, "ROOT", root), patch.object(sys, "argv", ["validate_knowledge.py"]):
                 validator.main()
 
+    def test_lookup_mechanics_is_second_tier(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_log:
+            log_dir = Path(tmp_log)
+            basic = kb.lookup_term("潜行", log_dir=log_dir)
+            self.assertTrue(basic["found"])
+            self.assertTrue(basic.get("advanced_mechanics_available"))
+            self.assertTrue(basic["matches"][0].get("has_advanced_mechanics"))
+            # 第一档仍然只有词条正文，不附带进阶机制
+            self.assertNotIn("mechanics", basic["matches"][0])
+
+            deep = kb.lookup_mechanics("潜行", log_dir=log_dir)
+            self.assertTrue(deep["found"])
+            self.assertEqual(deep["mechanics"][0]["id"], "skill-stealth")
+            self.assertIn("背刺", deep["mechanics"][0]["mechanics"])
+            self.assertEqual(deep["general"], [])
+
+            general = kb.lookup_mechanics("命中算法", log_dir=log_dir)
+            self.assertTrue(general["found"])
+            self.assertEqual(general["mechanics"], [])
+            self.assertEqual(general["general"][0]["id"], "hit-formula")
+
+            expanded = kb.lookup_mechanics("护盾", include_general=True, log_dir=log_dir)
+            hit_ids = {entry["id"] for entry in expanded["mechanics"]}
+            self.assertIn("skill-shield", hit_ids)
+            self.assertEqual(len(expanded["general"]), len(kb._load_mechanics()["general"]))
+
+            missing = kb.lookup_mechanics("根本没有的机制XYZ", log_dir=log_dir)
+            self.assertFalse(missing["found"])
+
+            # 只有技能词条才有进阶机制，普通黑话不会误报
+            plain = kb.lookup_term("符木", log_dir=log_dir)
+            self.assertFalse(plain.get("advanced_mechanics_available", False))
+
     def test_logging_and_summary(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -153,6 +186,7 @@ class QQBotKnowledgeTests(unittest.TestCase):
             kb.lookup_term("符木", root=root)
             kb.lookup_term("完全没收录的黑话A", root=root)
             kb.lookup_term("完全没收录的黑话A", root=root)
+            kb.lookup_mechanics("潜行", root=root)
             kb.scan_terms_in_text("这波 cqp 的号真入", root=root)
             kb.propose_term(
                 term="违规草案",
@@ -184,6 +218,7 @@ class QQBotKnowledgeTests(unittest.TestCase):
             self.assertEqual(summary["event_counts"]["bot_interaction"], 1)
             self.assertEqual(summary["top_missed_queries"][0], {"query": "完全没收录的黑话A", "count": 2})
             self.assertEqual(summary["top_scan_hits"][0]["id"], "tswn-cqp")
+            self.assertEqual(summary["top_mechanics_terms"][0]["id"], "skill-stealth")
             self.assertEqual(summary["proposal_stats"]["submitted_rejected"], 1)
             self.assertGreaterEqual(len(summary["recent_warnings_and_errors"]), 1)
 
@@ -222,6 +257,7 @@ class QQBotKnowledgeTests(unittest.TestCase):
             tool_names = {t["name"] for t in lines[1]["result"]["tools"]}
             self.assertIn("propose_term", tool_names)
             self.assertIn("approve_proposal", tool_names)
+            self.assertIn("lookup_mechanics", tool_names)
             self.assertIn("log_bot_interaction", tool_names)
             self.assertIn("get_log_summary", tool_names)
             payload = json.loads(lines[2]["result"]["content"][0]["text"])

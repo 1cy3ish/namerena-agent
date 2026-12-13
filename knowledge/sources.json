@@ -1776,6 +1776,17 @@
       "accessed_at": "2026-11-17",
       "read_status": "retrieved",
       "notes": "next_u8() 与 boss_immune_threshold 比较；阈值不是百分数，须由对应状态调用。"
+    },
+    {
+      "id": "greybook-2",
+      "title": "名竞灰皮书2.0（社区进阶机制手册）",
+      "type": "community",
+      "local_path": "data/raw/provided/名竞灰皮书2.0.pptx",
+      "sha256_file": "9a09d15c0ef4afc3dd708c620111eea89d05221dd5421e821849e7c91e4c5018",
+      "accessed_at": "2026-12-13",
+      "read_status": "provided",
+      "notes": "维护者提供的社区进阶机制手册，一作夜冴、二作 Shabby_fish，共 49 页。逐页读取了全部文本与表格；技能判定与结算细节按原文转录到 knowledge/community/tutorials-and-history/skill-mechanics.json。背刺与会心一击的伤害算式、附录流程图只以图片给出，文本层无法还原，正文已标注待核实。作者自述技能特性来自 tswn-core 源码扒取，但未逐条给出源码位置。",
+      "version_status": "provided_document"
     }
   ]
 }

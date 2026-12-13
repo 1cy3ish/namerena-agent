@@ -46,6 +46,11 @@ def _dispatch_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         )
     if name == "get_source":
         return kb.get_source(source_id=arguments.get("source_id", ""))
+    if name == "lookup_mechanics":
+        return kb.lookup_mechanics(
+            query=arguments.get("query", ""),
+            include_general=arguments.get("include_general", False),
+        )
     if name == "scan_terms_in_text":
         return kb.scan_terms_in_text(
             text=arguments.get("text", ""),

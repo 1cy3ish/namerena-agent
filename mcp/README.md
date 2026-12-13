@@ -13,6 +13,8 @@ python3 mcp/server.py
 ```bash
 python3 scripts/qqbot_knowledge.py schema
 python3 scripts/qqbot_knowledge.py lookup 符木
+python3 scripts/qqbot_knowledge.py mechanics 潜行
+python3 scripts/qqbot_knowledge.py mechanics 命中算法
 python3 scripts/qqbot_knowledge.py scan "这波 cqp 又符木了，白板号也能打"
 python3 scripts/qqbot_knowledge.py log-stats --days 7
 ```
@@ -24,6 +26,7 @@ python3 scripts/qqbot_knowledge.py log-stats --days 7
 | `lookup_term` | 只读 | 按词条名、别名或 ID 精确/模糊查询完整词条说明、语境补充与来源 ID |
 | `search_knowledge` | 只读 | 按关键词和分类检索最相关的词条摘要 |
 | `get_source` | 只读 | 根据 `source_id` 查询来源标题、链接、日期和局限 |
+| `lookup_mechanics` | 只读 | 查询技能或通用战斗机制的进阶细节（判定、命中公式、数值、叠加、例外）；群友只问「是什么」时不要用它 |
 | `scan_terms_in_text` | 只读 | 扫描一段群聊消息中的黑话与缩写，返回轻量定义（自动跳过单字高频日常字以减少误报） |
 | `propose_term` | 暂存写入 | 将群友提供的新黑话或补充写入独立草案文件 `knowledge/community/qq-bots/pending-proposals.json`，**不改正式知识库** |
 | `list_proposals` | 只读 | 查看待审核、已采纳或已拒绝的草案列表 |

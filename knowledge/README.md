@@ -4,6 +4,8 @@
 
 [官方资料](official/README.md) 包含正文快照、属性、技能、特殊名字、语言包词汇索引与抓取清单。[tswn 重写与工具](tools/tswn-core/README.md) 补充实现、评分、别名和网页接入。[维护者约定](project-context.json) 记录版本及范围。[PBB7 测号器](tools/pbb-new2/terminology.json) 与 [DataStructure4](tools/datastructure4/terminology.json) 为委托方指定工具的术语入口；[教程与社区史料](community/tutorials-and-history/terminology.json) 收录新旧教程、贴吧与论坛定项阅读产出；[QQ 群 bot](community/qq-bots/terminology.json) 收录群 bot 生态。委托方附件归档于 `data/raw/provided/`。
 
+技能的进阶机制（判定方式、命中公式、数值、叠加与例外）单独保存在[技能进阶机制表](community/tutorials-and-history/skill-mechanics.json)，与词条正文分两层：词条给简要解释，进阶表只在需要讲清具体机制时读取。
+
 [民间天梯与论坛](community/ladder-forum/README.md) 保存社区称呼、赛事、协作和工具关键词。观察摘要记录页面、帖子楼号和读取范围，不作为全站镜像或永久活动政策。
 
 ## 来源

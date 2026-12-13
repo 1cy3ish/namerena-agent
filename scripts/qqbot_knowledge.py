@@ -24,6 +24,7 @@ GLOSSARY_REL = Path("knowledge/glossary.json")
 SOURCES_REL = Path("knowledge/sources.json")
 QQBOT_TERMS_REL = Path("knowledge/community/qq-bots/terminology.json")
 PROPOSALS_REL = Path("knowledge/community/qq-bots/pending-proposals.json")
+MECHANICS_REL = Path("knowledge/community/tutorials-and-history/skill-mechanics.json")
 DEFAULT_LOG_DIR_NAME = ".qqbot-logs"
 
 FORBIDDEN_DESCRIPTION_PATTERNS = (
@@ -263,6 +264,13 @@ def lookup_term(
         }
 
     elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+    mech_ids = set(_mechanics_index(root))
+    for item in res["matches"]:
+        if item["id"] in mech_ids:
+            item["has_advanced_mechanics"] = True
+    if any(item.get("has_advanced_mechanics") for item in res["matches"]):
+        res["advanced_mechanics_available"] = True
+        res["advanced_mechanics_hint"] = "群友只问「是什么」时用上面的简要解释即可；若继续追问判定、数值、叠加或例外，再调用 lookup_mechanics。"
     record_event(
         "lookup_term",
         {
@@ -272,6 +280,7 @@ def lookup_term(
             "match_type": res.get("match_type", "miss"),
             "matched_ids": [m["id"] for m in res["matches"]],
             "suggestion_ids": [s["id"] for s in res.get("suggestions", [])],
+            "has_advanced_mechanics": bool(res.get("advanced_mechanics_available")),
             "duration_ms": elapsed_ms,
         },
         root=root,
@@ -365,6 +374,107 @@ def search_knowledge(
             log_dir=log_dir,
         )
     return res
+
+
+def _load_mechanics(root: Path = ROOT) -> dict[str, Any]:
+    path = root / MECHANICS_REL
+    if not path.exists():
+        return {"general": [], "mechanics": []}
+    return _read_json(path)
+
+
+def _mechanics_index(root: Path = ROOT) -> dict[str, dict[str, Any]]:
+    return {entry["id"]: entry for entry in _load_mechanics(root).get("mechanics", []) if "id" in entry}
+
+
+def lookup_mechanics(
+    query: str,
+    include_general: bool = False,
+    root: Path = ROOT,
+    log_dir: Path | None = None,
+) -> dict[str, Any]:
+    """按技能名、别名或通用机制名查询进阶机制（判定、数值、叠加、例外）。
+
+    只在群友追问具体机制时才应调用；只问「是什么」时用 lookup_term 的简要解释即可。
+    """
+    started = time.perf_counter()
+    q = (query or "").strip()
+    data = _load_mechanics(root)
+    mechanics = data.get("mechanics", [])
+    general = data.get("general", [])
+
+    if not q:
+        return {"found": False, "query": query, "mechanics": [], "general": []}
+
+    q_lower = q.lower()
+
+    general_hits: list[dict[str, Any]] = []
+    for item in general:
+        title = item.get("title", "").lower()
+        detail = item.get("detail", "").lower()
+        if q_lower in title or q_lower in detail:
+            general_hits.append(item)
+
+    by_id = {entry["id"]: entry for entry in mechanics}
+    glossary = _read_json(root / GLOSSARY_REL)
+    matched_ids: list[str] = []
+    for term in glossary.get("terms", []):
+        if term["id"] not in by_id:
+            continue
+        names = [term["id"], term["term"], *term.get("aliases", [])]
+        if any(q_lower == str(name).lower() for name in names if name):
+            matched_ids.append(term["id"])
+    if not matched_ids:
+        for term in glossary.get("terms", []):
+            if term["id"] not in by_id:
+                continue
+            names = [term["term"], *term.get("aliases", [])]
+            if any(q_lower in str(name).lower() or str(name).lower() in q_lower for name in names if len(str(name)) >= 2):
+                matched_ids.append(term["id"])
+
+    mech_hits = [by_id[tid] for tid in matched_ids if tid in by_id]
+
+    if not mech_hits and not general_hits:
+        for entry in mechanics:
+            if q_lower in entry.get("term", "").lower():
+                mech_hits.append(entry)
+        if not mech_hits:
+            for entry in mechanics:
+                if q_lower in entry.get("mechanics", "").lower():
+                    mech_hits.append(entry)
+                    if len(mech_hits) >= 4:
+                        break
+
+    if include_general:
+        seen_ids = {item.get("id") for item in general_hits}
+        general_hits = general_hits + [item for item in general if item.get("id") not in seen_ids]
+
+    result = {
+        "found": bool(mech_hits or general_hits),
+        "query": q,
+        "mechanics": mech_hits[:5],
+        "general": general_hits[:8],
+        "source_ids": data.get("source_ids", []),
+        "reminder": "先给结论，再按群友追问逐项展开；不要一次贴完整篇机制。",
+    }
+    if not result["found"]:
+        result["hint"] = "进阶机制表里没有这个词，可先 lookup_term 看是否有收录，或说明暂未覆盖。"
+
+    elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+    record_event(
+        "lookup_mechanics",
+        {
+            "query": q,
+            "found": result["found"],
+            "hit_ids": [entry["id"] for entry in mech_hits],
+            "general_hit_ids": [entry["id"] for entry in general_hits],
+            "include_general": include_general,
+            "duration_ms": elapsed_ms,
+        },
+        root=root,
+        log_dir=log_dir,
+    )
+    return result
 
 
 def get_source(
@@ -981,6 +1091,7 @@ def summarize_logs(
             "top_missed_queries": [],
             "top_lookup_terms": [],
             "top_scan_hits": [],
+            "top_mechanics_terms": [],
             "ambiguous_single_chars": [],
             "proposal_stats": {},
             "recent_warnings_and_errors": [],
@@ -992,6 +1103,7 @@ def summarize_logs(
     lookup_hits: Counter[str] = Counter()
     scan_hits: Counter[str] = Counter()
     ambiguous_chars: Counter[str] = Counter()
+    mechanics_hits: Counter[str] = Counter()
     proposal_stats: Counter[str] = Counter()
     warnings_and_errors: list[dict[str, Any]] = []
 
@@ -1040,6 +1152,12 @@ def summarize_logs(
                     scan_hits[tid] += 1
                 for ch in ev.get("ambiguous_single_chars", []):
                     ambiguous_chars[ch] += 1
+            elif etype == "lookup_mechanics":
+                if ev.get("found"):
+                    for tid in ev.get("hit_ids", []):
+                        mechanics_hits[tid] += 1
+                elif ev.get("query"):
+                    missed_queries[str(ev["query"])] += 1
             elif etype == "propose_term":
                 proposal_stats["submitted_ok" if ev.get("ok") else "submitted_rejected"] += 1
             elif etype == "approve_proposal" and ev.get("ok"):
@@ -1055,6 +1173,7 @@ def summarize_logs(
         "top_missed_queries": [{"query": k, "count": v} for k, v in missed_queries.most_common(top_n)],
         "top_lookup_terms": [{"id": k, "count": v} for k, v in lookup_hits.most_common(top_n)],
         "top_scan_hits": [{"id": k, "count": v} for k, v in scan_hits.most_common(top_n)],
+        "top_mechanics_terms": [{"id": k, "count": v} for k, v in mechanics_hits.most_common(top_n)],
         "ambiguous_single_chars": [{"char": k, "count": v} for k, v in ambiguous_chars.most_common(top_n)],
         "proposal_stats": dict(proposal_stats),
         "recent_warnings_and_errors": warnings_and_errors[-20:],
@@ -1066,12 +1185,24 @@ def get_function_schemas() -> list[dict[str, Any]]:
     return [
         {
             "name": "lookup_term",
-            "description": "按词条名、别名或 ID 查询《名字竞技场》黑话、技能、Boss、评分指标或工具的完整解释。",
+            "description": "按词条名、别名或 ID 查询《名字竞技场》黑话、技能、Boss、评分指标或工具的简要解释与基础机制。",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "query": {"type": "string", "description": "要查询的黑话、技能名、别名或缩写（如 符木、cqp、青雉）。"},
                     "include_outdated": {"type": "boolean", "description": "是否包含已过时的历史词条，默认 true。"},
+                },
+                "required": ["query"],
+            },
+        },
+        {
+            "name": "lookup_mechanics",
+            "description": "查询技能或通用战斗机制的进阶细节（判定、命中公式、数值、叠加、清除与例外）。仅在群友追问「具体怎么算/什么条件触发/怎么叠加」时使用；只问是什么时用 lookup_term 即可。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "技能名或机制名，如 潜行、护盾、命中算法、行动后解除。"},
+                    "include_general": {"type": "boolean", "description": "是否同时返回七围实际值、判定方式、命中公式、MP 消耗、伤害结算顺序等通用规则，默认 false。"},
                 },
                 "required": ["query"],
             },
@@ -1219,6 +1350,10 @@ def _main(argv: list[str] | None = None) -> int:
     p_source = sub.add_parser("source", help="查询来源元数据")
     p_source.add_argument("source_id")
 
+    p_mech = sub.add_parser("mechanics", help="查询技能或通用战斗机制的进阶细节")
+    p_mech.add_argument("query")
+    p_mech.add_argument("--include-general", action="store_true")
+
     p_scan = sub.add_parser("scan", help="扫描文本中的黑话")
     p_scan.add_argument("text")
     p_scan.add_argument("--limit", type=int, default=10)
@@ -1273,6 +1408,8 @@ def _main(argv: list[str] | None = None) -> int:
         res = search_knowledge(args.query, category=args.category, limit=args.limit)
     elif args.cmd == "source":
         res = get_source(args.source_id)
+    elif args.cmd == "mechanics":
+        res = lookup_mechanics(args.query, include_general=args.include_general)
     elif args.cmd == "scan":
         res = scan_terms_in_text(args.text, limit=args.limit)
     elif args.cmd == "propose":
