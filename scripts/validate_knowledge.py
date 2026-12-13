@@ -57,10 +57,12 @@ def main():
         validate_entries(json.loads(file.read_text(encoding="utf-8"))["terms"], file)
 
     def walk(value, file):
+        # 在线编辑历史按原样保留；已合并或删除的词条仍可能出现在旧修订里。
+        in_revisions = "revisions" in file.parts and "wiki" in file.parts
         if isinstance(value, dict):
             if "source_ids" in value:
                 assert set(value["source_ids"]) <= ids, f"Unresolved source in {file}"
-            if "term_id" in value:
+            if "term_id" in value and not in_revisions:
                 assert value["term_id"] in term_ids, f"Unresolved term in {file}: {value['term_id']}"
             for ref in value.get("context_refs", []):
                 context = read("knowledge/" + ref["path"])

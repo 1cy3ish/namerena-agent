@@ -20,7 +20,7 @@
 - `definition`：结合名字竞技场语境的简短解释。
 - `detailed_description`：可直接用于问答的详细中文正文；大多数实质词条必备，包含机制、数值出处、版本语境与待核实项。简单标签/纯称呼确无展开必要时可留空字符串，不能省略字段。
 - `outdated`：独立布尔标记，`true` 表示历史内容、已废弃或极少使用；与是否有来源、是否待核实分开。已确认过时：旧天梯（historical-ladder-name）、粗评（rough-evaluation）、精评（refined-evaluation）；其余条目过时与否见正文依据。
-- `category`：概念、玩法、输入规则或评分。
+- `category`：概念、玩法、输入规则、评分，以及新增的「玩家」「名字」两个分区。
 - `status`：`source_supported` 表示有来源支持这项释义；`unverified` 表示尚待核实。
 - `source_ids`：指向来源目录的 ID；`checked_at`：核查日期。版本、年代与条件写在正文及 `context_notes`，不设词条级 `scope` 栏。
 

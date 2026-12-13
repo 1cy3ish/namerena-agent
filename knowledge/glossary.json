@@ -8180,19 +8180,1300 @@
       "outdated": false
     },
     {
-      "id": "hanbo",
-      "term": "涵伯",
-      "definition": "「涵虚」的别称。",
-      "detailed_description": "涵伯是社区对玩家「涵虚」的别称，叫法来自玩家 Squall 测出的人海配件号 `涵伯发威@昀澤`。",
-      "category": "community",
-      "status": "source_supported",
-      "checked_at": "2026-11-17",
-      "outdated": false,
+      "id": "player-shabby-fish",
+      "term": "Shabby_fish",
       "aliases": [],
+      "definition": "名竞天梯玩家，主队为「Shabby_fish」。",
+      "category": "player",
+      "status": "source_supported",
       "source_ids": [
-        "official-guide"
+        "ladder-teams-roster"
       ],
-      "context_notes": []
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `Shabby_fish`（主队）\n- `OldComputerBigDeal_`（副队）\n- `CO₃²⁻`（副队）\n\n主队注册时间：2025-09-28。",
+      "outdated": false
+    },
+    {
+      "id": "player-powerless",
+      "term": "powerless",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「powerless」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `powerless`（主队）\n\n主队注册时间：2025-10-09。",
+      "outdated": false
+    },
+    {
+      "id": "player-chenghongyaoyang",
+      "term": "橙红耀阳",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「橙红耀阳」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `橙红耀阳`（主队）\n\n主队注册时间：2025-10-09。",
+      "outdated": false
+    },
+    {
+      "id": "player-ai",
+      "term": "爱",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「爱」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `爱`（主队）\n- `柚子不是油渍`（副队）\n- `abruce`（副队）\n- `1919810`（副队）\n\n主队注册时间：2025-10-09。",
+      "outdated": false
+    },
+    {
+      "id": "player-tigerstar",
+      "term": "TigerStar",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「TigerStar」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `TigerStar`（主队）\n\n主队注册时间：2025-10-10。",
+      "outdated": false
+    },
+    {
+      "id": "player-afterglow",
+      "term": "Afterglow",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「Afterglow」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `Afterglow`（主队）\n\n主队注册时间：2025-10-10。",
+      "outdated": false
+    },
+    {
+      "id": "player-candle",
+      "term": "candle",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「candle」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `candle`（主队）\n\n主队注册时间：2025-10-10。",
+      "outdated": false
+    },
+    {
+      "id": "player-mithril",
+      "term": "Mithril",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「Mithril」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `Mithril`（主队）\n- `流浪冒险者`（副队）\n- `\\XIV\\-14`（副队）\n- `RainWorld_XIV`（副队）\n- `天基屠龙炮`（副队）\n- `中土世界`（副队）\n\n主队注册时间：2025-10-10。",
+      "outdated": false
+    },
+    {
+      "id": "player-cucumber",
+      "term": "🥒",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「🥒」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `🥒`（主队）\n\n主队注册时间：2025-10-10。",
+      "outdated": false
+    },
+    {
+      "id": "player-xinjiyuan",
+      "term": "新纪元",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「新纪元」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `新纪元`（主队）\n- `Arcadia`（副队）\n- `GAME ON`（副队）\n- `Stellar`（副队）\n- `Miracle`（副队）\n\n主队注册时间：2025-10-10。",
+      "outdated": false
+    },
+    {
+      "id": "player-squall",
+      "term": "Squall",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「Squall」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `Squall`（主队）\n- `昀澤`（副队）\n- `Asunder`（副队）\n\n主队注册时间：2025-10-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-xj-liandui",
+      "term": "XJ联队",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「XJ联队」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `XJ联队`（主队）\n- `nan`（副队）\n- `樱花庄`（副队）\n- `cyclone`（副队）\n- `长尾山雀`（副队）\n\n主队注册时间：2025-10-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-sixiangke",
+      "term": "四象柯",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「四象柯」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `四象柯`（主队）\n- `四象霄`（副队）\n- `四象樨`（副队）\n- `幻景殇`（副队）\n- `柯1梦铃`（副队）\n- `幻景隐`（副队）\n- `柯2云霞`（副队）\n- `四象谷`（副队）\n\n主队注册时间：2025-10-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-807139",
+      "term": "807139",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「807139」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `807139`（主队）\n- `送分_szy`（副队）\n- `_s_z_y_`（副队）\n\n主队注册时间：2025-10-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-suancheng",
+      "term": "酸橙",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「酸橙」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `酸橙`（主队）\n- `空`（副队）\n\n主队注册时间：2025-10-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-mangqi",
+      "term": "芒萁",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「芒萁」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `芒萁`（主队）\n- `man7`（副队）\n- `Al³⁺`（副队）\n\n主队注册时间：2025-10-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-wucan",
+      "term": "无惨",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「无惨」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `无惨`（主队）\n\n主队注册时间：2025-10-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-shunqiziran",
+      "term": "顺其自然",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「顺其自然」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `顺其自然`（主队）\n\n主队注册时间：2025-10-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-fx",
+      "term": "fx",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「fx」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `fx`（主队）\n\n主队注册时间：2025-10-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-hell",
+      "term": "Hell",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「Hell」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `Hell`（主队）\n\n主队注册时间：2025-10-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-hanxu",
+      "term": "涵虚",
+      "aliases": [
+        "涵伯"
+      ],
+      "definition": "名竞天梯玩家，主队为「涵虚」，社区也称「涵伯」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `涵虚`（主队）\n- `ReturnVoid`（副队）\n\n主队注册时间：2025-10-11。\n\n社区也称「涵伯」，这个叫法来自玩家 Squall 测出的人海配件号 `涵伯发威@昀澤`。",
+      "outdated": false
+    },
+    {
+      "id": "player-luotianyi",
+      "term": "LuoTianyi",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「LuoTianyi」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `LuoTianyi`（主队）\n- `otto`（副队）\n- `名字竞技场`（副队）\n\n主队注册时间：2025-10-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-runboli",
+      "term": "RunboLi",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「RunboLi」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `RunboLi`（主队）\n\n主队注册时间：2025-10-12。",
+      "outdated": false
+    },
+    {
+      "id": "player-shadowt",
+      "term": "shadowT",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「shadowT」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `shadowT`（主队）\n- `lzk`（副队）\n- `幽灵`（副队）\n\n主队注册时间：2025-10-12。",
+      "outdated": false
+    },
+    {
+      "id": "player-xingqiujiejing",
+      "term": "星球结晶",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「星球结晶」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `星球结晶`（主队）\n\n主队注册时间：2025-10-12。",
+      "outdated": false
+    },
+    {
+      "id": "player-pengshu",
+      "term": "碰数",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「碰数」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `碰数`（主队）\n- `lfemx`（副队）\n\n主队注册时间：2025-10-16。",
+      "outdated": false
+    },
+    {
+      "id": "player-unbound",
+      "term": "Unbound",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「Unbound」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `Unbound`（主队）\n- `余華`（副队）\n- `ΡΑΝΤΗΕΟΝ`（副队）\n\n主队注册时间：2025-10-17。",
+      "outdated": false
+    },
+    {
+      "id": "player-rbl",
+      "term": "RBL",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「RBL」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `RBL`（主队）\n\n主队注册时间：2025-10-17。",
+      "outdated": false
+    },
+    {
+      "id": "player-xunyangjian",
+      "term": "巡洋舰",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「巡洋舰」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `巡洋舰`（主队）\n- `琪拉拉`（副队）\n- `暗黑突击`（副队）\n- `公主连结`（副队）\n\n主队注册时间：2025-10-19。",
+      "outdated": false
+    },
+    {
+      "id": "player-aaa",
+      "term": "aaa",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「aaa」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `aaa`（主队）\n\n主队注册时间：2025-10-20。",
+      "outdated": false
+    },
+    {
+      "id": "player-qihui",
+      "term": "启诲",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「启诲」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `启诲`（主队）\n\n主队注册时间：2025-10-21。",
+      "outdated": false
+    },
+    {
+      "id": "player-zhongxiayemeng",
+      "term": "仲夏夜梦",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「仲夏夜梦」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `仲夏夜梦`（主队）\n\n主队注册时间：2025-10-22。",
+      "outdated": false
+    },
+    {
+      "id": "player-rbcl",
+      "term": "RbCl",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「RbCl」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `RbCl`（主队）\n- `YJC`（副队）\n\n主队注册时间：2025-10-22。",
+      "outdated": false
+    },
+    {
+      "id": "player-coat",
+      "term": "coat",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「coat」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `coat`（主队）\n- `acceed`（副队）\n\n主队注册时间：2025-10-22。",
+      "outdated": false
+    },
+    {
+      "id": "player-huangboning",
+      "term": "huangboning",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「huangboning」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `huangboning`（主队）\n\n主队注册时间：2025-10-30。",
+      "outdated": false
+    },
+    {
+      "id": "player-xianguwu",
+      "term": "仙蛊屋",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「仙蛊屋」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `仙蛊屋`（主队）\n\n主队注册时间：2025-11-01。",
+      "outdated": false
+    },
+    {
+      "id": "player-pkdom",
+      "term": "PKdom",
+      "aliases": [],
+      "definition": "名竞天梯玩家，常用称呼为 PKdom，主队为 `<§Yae_Miko_PKdom§>`。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `<§Yae_Miko_PKdom§>`（主队）\n- `INKER))_α`（战队）\n\n主队注册时间：2025-12-05。\n\n主队名带尖括号与 § 符号，输入或检索时保留原样；按维护者说明，`INKER))_α` 是该玩家的战队，不单独算作玩家。",
+      "outdated": false
+    },
+    {
+      "id": "player-czr2012",
+      "term": "czr2012",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「czr2012」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `czr2012`（主队）\n- `test`（副队）\n\n主队注册时间：2025-12-16。",
+      "outdated": false
+    },
+    {
+      "id": "player-ziweiyuan",
+      "term": "紫微垣",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「紫微垣」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `紫微垣`（主队）\n\n主队注册时间：2025-12-27。",
+      "outdated": false
+    },
+    {
+      "id": "player-mwh",
+      "term": "mwh_",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「mwh_」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `mwh_`（主队）\n\n主队注册时间：2025-12-28。",
+      "outdated": false
+    },
+    {
+      "id": "player-mo",
+      "term": "魔",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「魔」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `魔`（主队）\n\n主队注册时间：2026-01-04。",
+      "outdated": false
+    },
+    {
+      "id": "player-tyakasha",
+      "term": "tyakasha",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「tyakasha」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `tyakasha`（主队）\n- `tya`（副队）\n- `Flying_hq`（战队）\n\n主队注册时间：2026-01-18。\n\n`tya` 是 tyakasha 的简称；按维护者说明，`Flying_hq` 也归在该玩家名下。",
+      "outdated": false
+    },
+    {
+      "id": "player-7cunn",
+      "term": "7cunn",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「7cunn」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `7cunn`（主队）\n\n主队注册时间：2026-01-23。",
+      "outdated": false
+    },
+    {
+      "id": "player-swirl",
+      "term": "swirl",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「swirl」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `swirl`（主队）\n\n主队注册时间：2026-01-30。",
+      "outdated": false
+    },
+    {
+      "id": "player-quhou",
+      "term": "！？区猴猴区？！",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「！？区猴猴区？！」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `！？区猴猴区？！`（主队）\n\n主队注册时间：2026-05-07。",
+      "outdated": false
+    },
+    {
+      "id": "player-inkehacker-nera",
+      "term": "inkehacker.nera",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「inkehacker.nera」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `inkehacker.nera`（主队）\n\n主队注册时间：2026-05-17。",
+      "outdated": false
+    },
+    {
+      "id": "player-master",
+      "term": "master",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「master」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `master`（主队）\n\n主队注册时间：2026-05-22。",
+      "outdated": false
+    },
+    {
+      "id": "player-shiluozhiyu",
+      "term": "时落之雨",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「时落之雨」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `时落之雨`（主队）\n- `黑月之潮`（副队）\n\n主队注册时间：2026-06-01。",
+      "outdated": false
+    },
+    {
+      "id": "player-nexus-mirabilis",
+      "term": "Nexus_Mirabilis",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「Nexus_Mirabilis」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `Nexus_Mirabilis`（主队）\n\n主队注册时间：2026-06-02。",
+      "outdated": false
+    },
+    {
+      "id": "player-yodel",
+      "term": "yodel",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「yodel」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `yodel`（主队）\n\n主队注册时间：2026-06-11。",
+      "outdated": false
+    },
+    {
+      "id": "player-ling",
+      "term": "凌",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「凌」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `凌`（主队）\n- `霄`（副队）\n\n主队注册时间：2026-08-14。",
+      "outdated": false
+    },
+    {
+      "id": "player-test1123",
+      "term": "test1123",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「test1123」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `test1123`（主队）\n\n主队注册时间：2026-10-16。",
+      "outdated": false
+    },
+    {
+      "id": "player-faigful",
+      "term": "fAIgFUL",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「fAIgFUL」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `fAIgFUL`（主队）\n\n主队注册时间：2026-10-22。",
+      "outdated": false
+    },
+    {
+      "id": "player-p-ainsight",
+      "term": "p|ainsight",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「p|ainsight」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `p|ainsight`（主队）\n\n主队注册时间：2026-10-28。",
+      "outdated": false
+    },
+    {
+      "id": "player-qyb",
+      "term": "qyb",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「qyb」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `qyb`（主队）\n\n主队注册时间：2026-11-02。",
+      "outdated": false
+    },
+    {
+      "id": "player-juexuantang",
+      "term": "抉玄堂",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「抉玄堂」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `抉玄堂`（主队）\n\n主队注册时间：2026-11-19。",
+      "outdated": false
+    },
+    {
+      "id": "player-shenjack",
+      "term": "shenjack",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「shenjack」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `shenjack`（主队）\n\n主队注册时间：2026-11-24。",
+      "outdated": false
+    },
+    {
+      "id": "player-tlewa",
+      "term": "TLEWA",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「TLEWA」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `TLEWA`（主队）\n\n主队注册时间：2026-11-27。",
+      "outdated": false
+    },
+    {
+      "id": "player-shenzhichangzi-leo",
+      "term": "神之长子leo",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「神之长子leo」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `神之长子leo`（主队）\n\n主队注册时间：2026-11-29。",
+      "outdated": false
+    },
+    {
+      "id": "player-hywz",
+      "term": "HYWZ",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「HYWZ」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `HYWZ`（主队）\n- `LoveXeno`（副队）\n\n主队注册时间：2026-11-30。",
+      "outdated": false
+    },
+    {
+      "id": "player-thb580",
+      "term": "thb580",
+      "aliases": [],
+      "definition": "名竞天梯玩家，主队为「thb580」。",
+      "category": "player",
+      "status": "source_supported",
+      "source_ids": [
+        "ladder-teams-roster"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "### 战队\n\n- `thb580`（主队）\n\n主队注册时间：2026-12-03。",
+      "outdated": false
+    },
+    {
+      "id": "name-budengshi",
+      "term": "不等式",
+      "aliases": [],
+      "definition": "名字别称「不等式」对应的完整号：`涵虚不等式 PFVKEUPBU@TigerStar`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "这里的「不等式」指这个具体号，与表示爆冷现象的社区用词「不等式」不同。",
+      "outdated": false
+    },
+    {
+      "id": "name-jiantieban",
+      "term": "剪贴板",
+      "aliases": [],
+      "definition": "名字别称「剪贴板」对应的完整号：`luogu.com.cn/paste/q9h8sdzk@Shabby_fish`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-douyin",
+      "term": "抖音",
+      "aliases": [],
+      "definition": "名字别称「抖音」对应的完整号：`Tik_Tok #IBxWzGZtr@Shabby_fish`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-6nt",
+      "term": "6NT",
+      "aliases": [],
+      "definition": "名字别称「6NT」对应的完整号：`0000006NTVJWbvH@aaa`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-zhiruguang",
+      "term": "直入光",
+      "aliases": [
+        "直入瓜"
+      ],
+      "definition": "名字别称「直入光」对应的完整号：`Straight_into_the_lights #VpdbCrcFJV@🥒`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "前缀为舞萌乐曲，对应其别称。瓜代表其拥有者",
+      "outdated": false
+    },
+    {
+      "id": "name-s1d",
+      "term": "s1d",
+      "aliases": [],
+      "definition": "名字别称「s1d」对应的完整号：`灀瑈篆狓鵃@四象柯`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "世一地",
+      "outdated": false
+    },
+    {
+      "id": "name-998",
+      "term": "998",
+      "aliases": [],
+      "definition": "名字别称「998」对应的完整号：`九十九八桥 6G6GIGLI@Squall`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-qiexu",
+      "term": "且虚",
+      "aliases": [],
+      "definition": "名字别称「且虚」对应的完整号：`跙坥咀诅阻珇伹伹怚@涵虚`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-quxu",
+      "term": "蛆虚",
+      "aliases": [],
+      "definition": "名字别称「蛆虚」对应的完整号：`怚驵細驵阻岨䧃佃畑畑趄蛆@涵虚`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "最后一个字为蛆",
+      "outdated": false
+    },
+    {
+      "id": "name-cuxu",
+      "term": "粗虚",
+      "aliases": [],
+      "definition": "名字别称「粗虚」对应的完整号：`虚境-粗詻躂辄@涵虚`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-toucu",
+      "term": "头粗",
+      "aliases": [],
+      "definition": "名字别称「头粗」对应的完整号：`とツウヨゆプピリうくぱニのずぐぶちテろえウ@Squall`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "前三个读音为 to tsu u",
+      "outdated": false
+    },
+    {
+      "id": "name-hitf",
+      "term": "hitf",
+      "aliases": [],
+      "definition": "名字别称「hitf」对应的完整号：`\\HandsInTheFire\\-899252857203@\\XIV\\-14`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-xuejiang",
+      "term": "雪将",
+      "aliases": [],
+      "definition": "名字别称「雪将」对应的完整号：`失温滢霞.寂静蓝 `f.Gi\\Z:R@四象柯`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "静蓝→silent blue 为舞萌雪代著名乐曲",
+      "outdated": false
+    },
+    {
+      "id": "name-shunbao",
+      "term": "瞬爆",
+      "aliases": [],
+      "definition": "名字别称「瞬爆」对应的完整号：`喘际瞬爆@昀澤`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-jiangnanlaozi",
+      "term": "江南老子",
+      "aliases": [],
+      "definition": "名字别称「江南老子」对应的完整号：`ただいま #VHt0kU7to@tyakasha`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "与江南小子 #LLVKEPMU@暗黑突击同为火球但数值更高",
+      "outdated": false
+    },
+    {
+      "id": "name-xinjiyuan",
+      "term": "心纪元",
+      "aliases": [
+        "江南老爷"
+      ],
+      "definition": "名字别称「心纪元」对应的完整号：`💛💜💛🤎🩵🧡🩷🩶💛💛🤎💙💜@新纪元`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-xilazimu",
+      "term": "希腊字母",
+      "aliases": [
+        "滚木"
+      ],
+      "definition": "名字别称「希腊字母」对应的完整号：`𝞮𝞯𝞻𝞸𝞰𝞮𝞸𝞳@昀澤`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "由于一段时间赛运过于劣爆被丝瓜禁赛且称为滚木\n\n「滚木」在此是该号的别称，与表示没出号的社区用词「滚木」不同。",
+      "outdated": false
+    },
+    {
+      "id": "name-q0p",
+      "term": "q0p",
+      "aliases": [],
+      "definition": "名字别称「q0p」对应的完整号：`鑺掕悂 R9feo6cEJ4Aj@芒萁`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "读音：qu ling pi",
+      "outdated": false
+    },
+    {
+      "id": "name-zimuge",
+      "term": "字母哥",
+      "aliases": [],
+      "definition": "名字别称「字母哥」对应的完整号：`<αβ>-02pjt42k@ReturnVoid`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-jianzhu",
+      "term": "剑主",
+      "aliases": [],
+      "definition": "名字别称「剑主」对应的完整号：`魔霄剑剑主.蚍輯傏@四象霄`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-4mo",
+      "term": "4mo",
+      "aliases": [],
+      "definition": "名字别称「4mo」对应的完整号：`Momomomo #YAORzaY@Arcadia`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-jipin",
+      "term": "祭品",
+      "aliases": [],
+      "definition": "名字别称「祭品」对应的完整号：`无惨不等式 #YMGTFCOPE@星球结晶`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "无惨为其现实中兄弟，其献祭兄弟获得了二人组冠军",
+      "outdated": false
+    },
+    {
+      "id": "name-taosai",
+      "term": "桃腮",
+      "aliases": [],
+      "definition": "名字别称「桃腮」对应的完整号：`桃v66wy7tgu27xp@asyncTales`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-henbuxing",
+      "term": "很不行",
+      "aliases": [],
+      "definition": "名字别称「很不行」对应的完整号：`Sayaka gh8yaICYo@candle`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "cdl（出这个号的时候）：看起来感觉很不行 /yun",
+      "outdated": false
+    },
+    {
+      "id": "name-byd",
+      "term": "byd",
+      "aliases": [],
+      "definition": "名字别称「byd」对应的完整号：`Tachibana_akira #BydbIMidbs@🥒`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-guangqu",
+      "term": "光驱",
+      "aliases": [],
+      "definition": "名字别称「光驱」对应的完整号：`Light_Years_Away #XgTW5RYlF@Shabby_fish`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "在王者赛变成蛆坑害 sby 队伍",
+      "outdated": false
+    },
+    {
+      "id": "name-jiantou",
+      "term": "箭头",
+      "aliases": [],
+      "definition": "名字别称「箭头」对应的完整号：`↙️⬅️⤵️⬇️⬆️↩️⤵️➡️⬅️↩️↙️⤴️@新纪元`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-haozi",
+      "term": "耗子",
+      "aliases": [],
+      "definition": "名字别称「耗子」对应的完整号：`vRuH:z@耗子尾汁`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-shengongzi",
+      "term": "沈公子",
+      "aliases": [],
+      "definition": "名字别称「沈公子」对应的完整号：`莐頋瓂，我给你踩背来咯@otto`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-jingye",
+      "term": "京爷",
+      "aliases": [],
+      "definition": "名字别称「京爷」对应的完整号：`Beijing_Beijing #buBfAkjNf@Shabby_fish`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-biqi",
+      "term": "荸荠",
+      "aliases": [],
+      "definition": "名字别称「荸荠」对应的完整号：`碧歧砚杭@昀澤`。",
+      "category": "name",
+      "status": "source_supported",
+      "source_ids": [
+        "tutorial-new"
+      ],
+      "checked_at": "2026-12-13",
+      "detailed_description": "",
+      "outdated": false
     }
   ]
 }

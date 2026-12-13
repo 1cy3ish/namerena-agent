@@ -54,6 +54,8 @@ VALID_CATEGORIES = {
     "competition",
     "forum-tag",
     "language-only",
+    "player",
+    "name",
 }
 
 # 单字词在日常中文对话中极易误触发，扫描聊天文本时默认跳过（用户显式问及或精确查词时仍可查到）
