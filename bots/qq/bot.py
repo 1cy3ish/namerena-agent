@@ -43,6 +43,8 @@ PROPOSAL_COMMAND = re.compile(r"^/kb\s+(待审|草案|采纳|退回|状态)(?:\s
 
 SETTINGS: dict[str, Any] = {}
 COOLDOWN: dict[tuple[str, str], float] = {}
+LAST_ROUTE: dict[str, Any] = {"path": "retrieval", "model": "", "latency_ms": None, "note": ""}
+FORTUNE_QUESTION = re.compile(r"(能|会|是不是|会不会|有没有).{0,8}(吗|么|嘛)[？?]?$")
 
 
 def load_config(path: Path) -> dict[str, Any]:
@@ -193,13 +195,15 @@ def retrieval_reply(question: str, info: dict[str, Any]) -> str:
             flag = "（过时说法）" if item.get("outdated") else ""
             alias = ""
             if item.get("matched_text") and item["matched_text"] != item["term"]:
-                alias = f"（这里写作「{item['matched_text']}」）"
-            lines.append(f"· {item['term']}{alias}{flag}：{item['definition']}")
+                alias = f"「{item['matched_text']}」→"
+            lines.append(f"· {alias}{item['term']}{flag}：{item['definition']}")
         if wants_mechanics and info.get("deep"):
             body = re.sub(r"^#+\s*", "", info["deep"]["mechanics"][0]["mechanics"], flags=re.M)
             lines.append(short(body, 450))
         elif len(lines) >= 2:
             lines.append("要我展开哪个的机制，直接接着问。")
+        if FORTUNE_QUESTION.search(question):
+            lines.append("顺带一提：这种“今天能不能出”的运气问题我算不了，只能陪你开开玩笑。")
         return short("\n".join(lines), SETTINGS["reply_max_chars"])
 
     return ""
@@ -237,17 +241,31 @@ def answer(question: str, group_id: str, user_id: str) -> str:
 
     llm_config = SETTINGS.get("llm") or {}
     if not llm_config.get("enabled"):
+        LAST_ROUTE.update(path="retrieval", model="", latency_ms=None, note="llm_disabled")
         return fallback
 
     context_hits = info["hits"]
     if info.get("term"):
         context_hits = [info["term"], *context_hits]
     prompt = llm.build_context(q, context_hits, info.get("deep"))
+    started = time.time()
     try:
         text = llm.chat(SYSTEM_PROMPT or llm.DEFAULT_SYSTEM_PROMPT, prompt, llm_config)
+        LAST_ROUTE.update(
+            path="llm",
+            model=str(llm_config.get("model") or ""),
+            latency_ms=round((time.time() - started) * 1000, 1),
+            note="",
+        )
         return short(text, SETTINGS["reply_max_chars"])
     except Exception as exc:  # noqa: BLE001
         sys.stderr.write(f"[qqbot] 模型调用失败，退回检索回答: {exc}\n")
+        LAST_ROUTE.update(
+            path="retrieval",
+            model="",
+            latency_ms=round((time.time() - started) * 1000, 1),
+            note=f"model_failed:{type(exc).__name__}",
+        )
         return short(fallback or "模型这会儿连不上，我也没查到确切说法，换个问法再试试？", SETTINGS["reply_max_chars"])
 
 
@@ -346,7 +364,10 @@ def build_reply(event: dict[str, Any]) -> tuple[str | None, str]:
             bot_reply=reply,
             group_id=group_id,
             user_id=sender,
+            model=(LAST_ROUTE.get("model") or "") if LAST_ROUTE.get("path") == "llm" else "retrieval",
             tools_used=["lookup_term", "scan_terms_in_text", "capture_unknown"],
+            latency_ms=LAST_ROUTE.get("latency_ms"),
+            note=f"path={LAST_ROUTE.get('path')}" + (f";{LAST_ROUTE['note']}" if LAST_ROUTE.get("note") else ""),
         )
     except Exception:  # noqa: BLE001
         pass

@@ -94,9 +94,13 @@ def _chat_once(system_prompt: str, user_prompt: str, config: dict[str, Any]) -> 
     choices = data.get("choices") or []
     if not choices:
         raise RuntimeError("模型没有返回 choices")
-    text = (choices[0].get("message", {}).get("content") or "").strip()
+    choice = choices[0]
+    text = (choice.get("message", {}).get("content") or "").strip()
     if not text:
         raise RuntimeError("模型返回了空文本")
+    # 有些模型会先把 token 花在思考上，撞到上限时只回半句
+    if choice.get("finish_reason") == "length" and len(text) < 20:
+        raise RuntimeError(f"输出被截断（{len(text)} 字）")
     return text
 
 
