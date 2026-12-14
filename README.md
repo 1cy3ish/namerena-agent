@@ -6,7 +6,7 @@
 
 已归档 Deep Mess 官方基础资料，并收录 tswn 重写、评分工具和社区用语。当前有 311 个词条、125 条来源，词条均有简要描述、详细描述字符串与独立过时标记；正文仍有明确列出的待核实项，字段非空不代表内容已经完整。PR 补充了 QQ 群 bot、DataStructure4、PBB7、新旧教程与社区史料，修复时补齐附件归档、固定源码依据和公开楼层定位，并保护正文与来源不被索引重建覆盖。详情见 [完成报告](completion-report.md)。
 
-百科应用由独立的私有 `namerena-wiki` 仓库维护；本仓库保存共享知识与在线编辑历史。问答机器人和 MCP server 尚未实现，Python 脚本用于资料维护及校验。
+百科应用由独立的私有 `namerena-wiki` 仓库维护；本仓库保存共享知识与在线编辑历史。MCP 服务（`mcp/server.py`）和 QQ 群机器人（`bots/qq/`）提供最小可用实现，Python 脚本用于资料维护及校验。
 
 名字竞技场是 MD5 大作战的续作，玩家输入名字后自动推演战斗。基础资料来自 [Deep Mess 官方说明](https://deepmess.com/zh/namerena/)，实现与工具补充见 [tswn-core](knowledge/tools/tswn-core/README.md)。维护者确认 GitHub Pages 旧站过时，其他已讨论入口按最新版本处理；不同实现与历史资料保留各自语境。其余工具和独立史料按维护者后续提供的材料收录。整理日期：2026-11-17。
 
@@ -49,7 +49,10 @@
 │   ├── README.md
 │   └── qa-assistant.md            # 问答 agent 提示词初稿
 ├── mcp/
-│   └── README.md                  # MCP 能力规划，待实现
+│   ├── README.md                  # MCP 工具说明
+│   └── server.py                  # stdio MCP 服务（检索/草案/日志）
+├── bots/
+│   └── qq/                        # 必须 @ 才回复的 QQ 群机器人
 ├── evals/
 │   └── cases.json                 # 术语理解、版本辨析和未知问题的评估样例
 └── docs/
@@ -62,7 +65,7 @@
 2. 在 [术语表](knowledge/glossary.json) 中补充社区黑话，并在 [来源目录](knowledge/sources.json) 中记录依据。
 3. 在当前仓库中让 AI 读取 [领域 skill](skills/namerena-knowledge/SKILL.md) 或 [问答提示词](agents/qa-assistant.md)，手动试用 [评估样例](evals/cases.json)。
 
-当前 skill 通过相对路径读取仓库内的 `knowledge/`，尚未作为可独立安装的技能包发布。`agents/` 保存通用提示词，不代表已创建或启动任何 agent；`mcp/` 目前只包含设计说明。
+当前 skill 通过相对路径读取仓库内的 `knowledge/`，尚未作为可独立安装的技能包发布。`agents/` 保存通用提示词；`mcp/` 提供可运行的检索与草案工具，`bots/qq/` 是基于它们的群聊机器人实现，部署与账号仍需自行配置。
 
 官方资源的 URL、状态、SHA-256 与链接关系见 [抓取清单](knowledge/official/crawl-manifest.json)，正文来源与上游声明均保留。收录及校验命令见 [脚本说明](scripts/README.md)。
 

@@ -1,0 +1,11 @@
+{
+  "onebot_base": "http://127.0.0.1:3000",
+  "onebot_token": "NapCat 的 OneBot 访问 token",
+  "listen_host": "127.0.0.1",
+  "listen_port": 3002,
+  "webhook_token": "给 NapCat 上报事件用的 token，自己生成一串随机字符",
+  "self_id": 0,
+  "admins": [123456789],
+  "reply_max_chars": 800,
+  "cooldown_seconds": 3
+}
