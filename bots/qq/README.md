@@ -37,6 +37,28 @@ python bots/qq/bot.py --config D:/napcat/bot-config.json
 
 4. 先在群里 @ 机器人发一句话验证；不想连 QQ 时可以用 `--self-test "符木是什么"` 只测回答逻辑。
 
+## 接模型（可选）
+
+默认 `llm.enabled` 为 `false`，走纯检索回答。打开后在 `bot-config.json` 里配置：
+
+```json
+"llm": {
+  "enabled": true,
+  "provider": "openai",          // openai = OpenAI 兼容协议；gemini = Gemini 原生
+  "base_url": "https://api.deepseek.com/v1",
+  "model": "deepseek-chat",
+  "api_key": "sk-...",           // 或改用 api_key_env 指向环境变量
+  "api_key_env": "",
+  "temperature": 0.6,
+  "max_tokens": 800,
+  "timeout": 25
+}
+```
+
+- 模型只负责组织口语化回答；检索结果（命中词条、进阶机制片段）由代码拼进 prompt，未收录时仍由代码 `capture_unknown` 记缺口。
+- 模型调用失败（超时、限流、key 无效）会自动退回纯检索回答，不会让群友看到报错。
+- `gemini` 分支走 `generateContent`，`model` 填实际模型 ID。
+
 ## 边界
 
 - 这是检索型机器人，不接大模型：回答来自知识库，不会即兴闲聊或编造机制；要接模型时在 `answer()` 里加一层调用即可。

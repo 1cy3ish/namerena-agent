@@ -31,6 +31,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import qqbot_knowledge as kb  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import llm  # noqa: E402
+
 MECHANICS_TRIGGERS = ("机制", "怎么算", "怎么计算", "为什么", "触发", "数值", "公式", "叠加", "判定", "概率", "条件", "蓄力")
 QUESTION_AFFIXES = re.compile(
     r"(是什么意思|什么意思|是什么|是啥意思|是啥|啥意思|怎么算的|怎么算|怎么计算|如何计算|的机制|怎么用|有什么用|"
@@ -138,27 +141,49 @@ def short(text: str, limit: int) -> str:
     return text[: limit - 1].rstrip() + "…"
 
 
-def answer(question: str, group_id: str, user_id: str) -> str:
-    """根据问题返回回复文本；不依赖大模型，纯检索 + 草案记录。"""
-    q = question.strip()
-    if not q:
-        return "在的，@我想问什么？黑话、技能机制、某个号的来历都可以。"
+def load_system_prompt() -> str:
+    path = ROOT / "agents" / "qq-group-bot.md"
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        text = ""
+    return text or llm.DEFAULT_SYSTEM_PROMPT
 
-    wants_mechanics = any(word in q for word in MECHANICS_TRIGGERS)
-    core = QUESTION_AFFIXES.sub("", q).strip(" ，,、.")
-    hits = kb.scan_terms_in_text(q).get("hits", [])
 
+SYSTEM_PROMPT = ""
+
+
+def retrieve(question: str) -> dict[str, Any]:
+    core = QUESTION_AFFIXES.sub("", question).strip(" ，,、.")
+    hits = kb.scan_terms_in_text(question).get("hits", [])
     exact = kb.lookup_term(core) if 0 < len(core) <= 20 else {"found": False, "matches": []}
+    term = None
     if exact.get("found") and exact.get("match_type") == "exact":
         term = exact["matches"][0]
+    deep = None
+    wants_deep = any(word in question for word in MECHANICS_TRIGGERS)
+    if wants_deep:
+        target = term["term"] if term else (hits[0]["term"] if hits else "")
+        if target:
+            candidate = kb.lookup_mechanics(target)
+            if candidate.get("found") and candidate.get("mechanics"):
+                deep = candidate
+    return {"core": core, "hits": hits, "term": term, "deep": deep}
+
+
+def retrieval_reply(question: str, info: dict[str, Any]) -> str:
+    """不依赖模型时的确定性回答。"""
+    term = info.get("term")
+    hits = info.get("hits") or []
+    wants_mechanics = any(word in question for word in MECHANICS_TRIGGERS)
+
+    if term:
         lines = [f"{term['term']}：{term['definition']}"]
         if term.get("outdated"):
             lines.append("（这是历史说法，别当现行规则用。）")
-        if wants_mechanics:
-            deep = kb.lookup_mechanics(term["term"])
-            if deep.get("found") and deep.get("mechanics"):
-                body = re.sub(r"^#+\s*", "", deep["mechanics"][0]["mechanics"], flags=re.M)
-                lines.append(short(body, 450))
+        if wants_mechanics and info.get("deep"):
+            body = re.sub(r"^#+\s*", "", info["deep"]["mechanics"][0]["mechanics"], flags=re.M)
+            lines.append(short(body, 450))
         return short("\n".join(lines), SETTINGS["reply_max_chars"])
 
     if hits:
@@ -170,33 +195,60 @@ def answer(question: str, group_id: str, user_id: str) -> str:
             if item.get("matched_text") and item["matched_text"] != item["term"]:
                 alias = f"（这里写作「{item['matched_text']}」）"
             lines.append(f"· {item['term']}{alias}{flag}：{item['definition']}")
-        if wants_mechanics:
-            deep = kb.lookup_mechanics(picked[0]["term"])
-            if deep.get("found") and deep.get("mechanics"):
-                body = re.sub(r"^#+\s*", "", deep["mechanics"][0]["mechanics"], flags=re.M)
-                lines.append(short(body, 450))
+        if wants_mechanics and info.get("deep"):
+            body = re.sub(r"^#+\s*", "", info["deep"]["mechanics"][0]["mechanics"], flags=re.M)
+            lines.append(short(body, 450))
         elif len(lines) >= 2:
             lines.append("要我展开哪个的机制，直接接着问。")
         return short("\n".join(lines), SETTINGS["reply_max_chars"])
 
-    # 完全没接住：先记录缺口，再问一句，避免只回“不知道”
-    term_guess = q if len(q) <= 20 else q[:20]
-    captured = kb.capture_unknown(
-        term=term_guess,
-        note="群聊里出现但知识库未收录",
-        submitted_by=str(user_id),
-        group_id=str(group_id),
-        raw_context=q,
-        question="这是指号、战队、评分，还是某种操作？",
-    )
-    if captured.get("ok") and not captured.get("duplicate"):
-        return (
-            "这个词我还没收录，已经先记下来了。\n"
-            "能帮忙补一句吗：它是指某个号、某个战队，还是形容强度/运气/操作？"
+    return ""
+
+
+def answer(question: str, group_id: str, user_id: str) -> str:
+    """优先用模型组织回答；模型不可用时退回纯检索。"""
+    q = question.strip()
+    if not q:
+        return "在的，@我想问什么？黑话、技能机制、某个号的来历都可以。"
+
+    info = retrieve(q)
+    fallback = retrieval_reply(q, info)
+
+    if not fallback:
+        # 完全没接住：先记录缺口，再问一句，避免只回“不知道”
+        term_guess = q if len(q) <= 20 else q[:20]
+        captured = kb.capture_unknown(
+            term=term_guess,
+            note="群聊里出现但知识库未收录",
+            submitted_by=str(user_id),
+            group_id=str(group_id),
+            raw_context=q,
+            question="这是指号、战队、评分，还是某种操作？",
         )
-    if captured.get("duplicate"):
-        return "这个词之前记过但还没弄明白，你要是有解释，直接说给我听，我补上。"
-    return "这个我暂时没查到，也不太确定，能说说它一般用在什么场景吗？"
+        if captured.get("ok") and not captured.get("duplicate"):
+            fallback = (
+                "这个词我还没收录，已经先记下来了。\n"
+                "能帮忙补一句吗：它是指某个号、某个战队，还是形容强度/运气/操作？"
+            )
+        elif captured.get("duplicate"):
+            fallback = "这个词之前记过但还没弄明白，你要是有解释，直接说给我听，我补上。"
+        else:
+            fallback = "这个我暂时没查到，也不太确定，能说说它一般用在什么场景吗？"
+
+    llm_config = SETTINGS.get("llm") or {}
+    if not llm_config.get("enabled"):
+        return fallback
+
+    context_hits = info["hits"]
+    if info.get("term"):
+        context_hits = [info["term"], *context_hits]
+    prompt = llm.build_context(q, context_hits, info.get("deep"))
+    try:
+        text = llm.chat(SYSTEM_PROMPT or llm.DEFAULT_SYSTEM_PROMPT, prompt, llm_config)
+        return short(text, SETTINGS["reply_max_chars"])
+    except Exception as exc:  # noqa: BLE001
+        sys.stderr.write(f"[qqbot] 模型调用失败，退回检索回答: {exc}\n")
+        return short(fallback or "模型这会儿连不上，我也没查到确切说法，换个问法再试试？", SETTINGS["reply_max_chars"])
 
 
 def handle_admin_command(text: str, user_id: str) -> str | None:
@@ -406,8 +458,9 @@ def main() -> int:
     parser.add_argument("--self-test", help="用一条模拟消息测试回答逻辑，不发消息")
     args = parser.parse_args()
 
-    global SETTINGS
+    global SETTINGS, SYSTEM_PROMPT
     SETTINGS = load_config(Path(args.config))
+    SYSTEM_PROMPT = load_system_prompt()
 
     if args.self_test:
         return self_test(args.self_test)
