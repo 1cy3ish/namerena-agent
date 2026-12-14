@@ -394,16 +394,41 @@ class WebhookHandler(BaseHTTPRequestHandler):
             return hmac.compare_digest(signature[5:], digest)
         return False
 
-    def do_POST(self) -> None:
+    def _read_body(self) -> bytes:
+        if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():
+            data = b""
+            while True:
+                line = self.rfile.readline().strip()
+                if not line:
+                    continue
+                try:
+                    size = int(line.split(b";", 1)[0], 16)
+                except ValueError:
+                    break
+                if size == 0:
+                    self.rfile.readline()
+                    break
+                data += self.rfile.read(size)
+                self.rfile.read(2)  # 每块后面的 CRLF
+            return data
         length = int(self.headers.get("Content-Length") or 0)
-        raw = self.rfile.read(length) if length else b""
+        return self.rfile.read(length) if length else b""
+
+    def do_POST(self) -> None:
+        raw = self._read_body()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
         self.wfile.write(b'{"ok":true}')
 
         if not self._authorized(raw):
-            sys.stderr.write("[qqbot] 事件签名校验失败，已忽略\n")
+            expected = SETTINGS.get("webhook_token") or ""
+            got = self.headers.get("x-signature", "")
+            calc = hmac.new(expected.encode("utf-8"), raw, hashlib.sha1).hexdigest() if expected else ""
+            preview = raw[:80].decode("utf-8", "replace")
+            sys.stderr.write(
+                f"[qqbot] 事件签名校验失败，已忽略 | len={len(raw)} got={got} calc=sha1={calc} body={preview!r}\n"
+            )
             return
         try:
             event = json.loads(raw.decode("utf-8"))

@@ -35,7 +35,21 @@ def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeo
 
 
 def chat(system_prompt: str, user_prompt: str, config: dict[str, Any]) -> str:
-    """按 provider 调用模型，返回纯文本；失败直接抛异常，由调用方降级。"""
+    """按 provider 调用模型，返回纯文本；失败直接抛异常，由调用方降级。
+
+    网络抖动时按 retries 重试一次，重试仍失败才抛给调用方。
+    """
+    attempts = 1 + max(0, int(config.get("retries") or 0))
+    last_error: Exception | None = None
+    for _ in range(attempts):
+        try:
+            return _chat_once(system_prompt, user_prompt, config)
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+    raise RuntimeError(str(last_error))
+
+
+def _chat_once(system_prompt: str, user_prompt: str, config: dict[str, Any]) -> str:
     provider = str(config.get("provider") or "openai").lower()
     model = str(config.get("model") or "deepseek-chat")
     timeout = float(config.get("timeout") or 30)
