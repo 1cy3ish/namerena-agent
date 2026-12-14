@@ -41,10 +41,11 @@ QUESTION_AFFIXES = re.compile(
 )
 PROPOSAL_COMMAND = re.compile(r"^/kb\s+(待审|草案|采纳|退回|状态)(?:\s+(\S+))?(?:\s+(.+))?$", re.S)
 
+DEFAULT_OFFLINE_REPLY = "小名掉线了喵，等会儿再叫我吧。"
+
 SETTINGS: dict[str, Any] = {}
 COOLDOWN: dict[tuple[str, str], float] = {}
-LAST_ROUTE: dict[str, Any] = {"path": "retrieval", "model": "", "latency_ms": None, "note": ""}
-FORTUNE_QUESTION = re.compile(r"(能|会|是不是|会不会|有没有).{0,8}(吗|么|嘛)[？?]?$")
+LAST_ROUTE: dict[str, Any] = {"path": "llm", "model": "", "latency_ms": None, "note": ""}
 
 
 def load_config(path: Path) -> dict[str, Any]:
@@ -61,6 +62,7 @@ def load_config(path: Path) -> dict[str, Any]:
         "private_mode": "admins",
         "reply_max_chars": 800,
         "cooldown_seconds": 3,
+        "offline_reply": DEFAULT_OFFLINE_REPLY,
     }
     defaults.update(data)
     return defaults
@@ -187,76 +189,22 @@ def retrieve(question: str) -> dict[str, Any]:
     return {"core": core, "hits": hits, "term": term, "deep": deep}
 
 
-def retrieval_reply(question: str, info: dict[str, Any]) -> str:
-    """不依赖模型时的确定性回答。"""
-    term = info.get("term")
-    hits = info.get("hits") or []
-    wants_mechanics = any(word in question for word in MECHANICS_TRIGGERS)
-
-    if term:
-        lines = [f"{term['term']}：{term['definition']}"]
-        if term.get("outdated"):
-            lines.append("（这是历史说法，别当现行规则用。）")
-        if wants_mechanics and info.get("deep"):
-            lines.append(short(llm.plain(info["deep"]["mechanics"][0]["mechanics"]), 450))
-        return short("\n".join(lines), SETTINGS["reply_max_chars"])
-
-    if hits:
-        picked = hits[:3]
-        parts = []
-        for item in picked:
-            flag = "（老说法了）" if item.get("outdated") else ""
-            alias = ""
-            if item.get("matched_text") and item["matched_text"] != item["term"]:
-                alias = f"{item['matched_text']}说的是{item['term']}，"
-            parts.append(f"{alias}{item['term']}{flag}：{item['definition']}")
-        lines = ["".join(parts)]
-        if wants_mechanics and info.get("deep"):
-            lines.append(short(llm.plain(info["deep"]["mechanics"][0]["mechanics"]), 450))
-        elif len(lines) >= 2:
-            lines.append("要我展开哪个的机制，直接接着问。")
-        if FORTUNE_QUESTION.search(question):
-            lines.append("顺带一提：这种“今天能不能出”的运气问题我算不了，只能陪你开开玩笑。")
-        return short("\n".join(lines), SETTINGS["reply_max_chars"])
-
-    return ""
+def offline_reply() -> str:
+    return str(SETTINGS.get("offline_reply") or DEFAULT_OFFLINE_REPLY).strip()
 
 
 def answer(question: str, group_id: str, user_id: str) -> str:
-    """优先用模型组织回答；模型不可用时退回纯检索。"""
+    """用模型组织回答；模型不可用或报错时统一回一行掉线提示，不退回纯检索。"""
     q = question.strip()
     if not q:
-        return "在的，@我想问什么？黑话、技能机制、某个号的来历都可以。"
-
-    info = retrieve(q)
-    fallback = retrieval_reply(q, info)
-
-    if not fallback:
-        # 完全没接住：先记录缺口，再问一句，避免只回“不知道”
-        term_guess = q if len(q) <= 20 else q[:20]
-        captured = kb.capture_unknown(
-            term=term_guess,
-            note="群聊里出现但知识库未收录",
-            submitted_by=str(user_id),
-            group_id=str(group_id),
-            raw_context=q,
-            question="这是指号、战队、评分，还是某种操作？",
-        )
-        if captured.get("ok") and not captured.get("duplicate"):
-            fallback = (
-                "这个词我还没收录，已经先记下来了。\n"
-                "能帮忙补一句吗：它是指某个号、某个战队，还是形容强度/运气/操作？"
-            )
-        elif captured.get("duplicate"):
-            fallback = "这个词之前记过但还没弄明白，你要是有解释，直接说给我听，我补上。"
-        else:
-            fallback = "这个我暂时没查到，也不太确定，能说说它一般用在什么场景吗？"
+        return "在喵！叫小名有什么事呀？黑话、技能机制或者哪个号的来历都可以问我。"
 
     llm_config = SETTINGS.get("llm") or {}
     if not llm_config.get("enabled"):
-        LAST_ROUTE.update(path="retrieval", model="", latency_ms=None, note="llm_disabled")
-        return fallback
+        LAST_ROUTE.update(path="offline", model="", latency_ms=None, note="llm_disabled")
+        return offline_reply()
 
+    info = retrieve(q)
     context_hits = info["hits"]
     if info.get("term"):
         context_hits = [info["term"], *context_hits]
@@ -264,22 +212,34 @@ def answer(question: str, group_id: str, user_id: str) -> str:
     started = time.time()
     try:
         text = llm.chat(SYSTEM_PROMPT or llm.DEFAULT_SYSTEM_PROMPT, prompt, llm_config)
-        LAST_ROUTE.update(
-            path="llm",
-            model=str(llm_config.get("model") or ""),
-            latency_ms=round((time.time() - started) * 1000, 1),
-            note="",
-        )
-        return short(text, SETTINGS["reply_max_chars"])
     except Exception as exc:  # noqa: BLE001
-        sys.stderr.write(f"[qqbot] 模型调用失败，退回检索回答: {exc}\n")
+        sys.stderr.write(f"[qqbot] 模型调用失败，已返回掉线提示: {exc}\n")
         LAST_ROUTE.update(
-            path="retrieval",
+            path="offline",
             model="",
             latency_ms=round((time.time() - started) * 1000, 1),
             note=f"model_failed:{type(exc).__name__}",
         )
-        return short(fallback or "模型这会儿连不上，我也没查到确切说法，换个问法再试试？", SETTINGS["reply_max_chars"])
+        return offline_reply()
+
+    if not info.get("term") and not info.get("hits"):
+        term_guess = q if len(q) <= 20 else q[:20]
+        kb.capture_unknown(
+            term=term_guess,
+            note="群聊里出现但知识库未收录",
+            submitted_by=str(user_id),
+            group_id=str(group_id),
+            raw_context=q,
+            question="这是指号、战队、评分，还是某种操作？",
+        )
+
+    LAST_ROUTE.update(
+        path="llm",
+        model=str(llm_config.get("model") or ""),
+        latency_ms=round((time.time() - started) * 1000, 1),
+        note="",
+    )
+    return short(text, SETTINGS["reply_max_chars"])
 
 
 def handle_admin_command(text: str, user_id: str) -> str | None:
@@ -288,7 +248,7 @@ def handle_admin_command(text: str, user_id: str) -> str | None:
         return None
     action, arg, extra = match.group(1), match.group(2) or "", match.group(3) or ""
     if str(user_id) not in {str(a) for a in SETTINGS.get("admins", [])}:
-        return "这个命令只有管理员能用。"
+        return "哈！这个命令只有管理员能用喵。"
 
     if action == "待审":
         data = kb.list_proposals(status="pending")
@@ -390,7 +350,7 @@ def build_reply(event: dict[str, Any]) -> tuple[str | None, str]:
             bot_reply=reply,
             group_id=group_id,
             user_id=sender,
-            model=(LAST_ROUTE.get("model") or "") if LAST_ROUTE.get("path") == "llm" else "retrieval",
+            model=(LAST_ROUTE.get("model") or "") if LAST_ROUTE.get("path") == "llm" else str(LAST_ROUTE.get("path") or "offline"),
             tools_used=["lookup_term", "scan_terms_in_text", "capture_unknown"],
             latency_ms=LAST_ROUTE.get("latency_ms"),
             note=f"path={LAST_ROUTE.get('path')}" + (f";{LAST_ROUTE['note']}" if LAST_ROUTE.get("note") else ""),

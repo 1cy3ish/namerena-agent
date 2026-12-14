@@ -3,18 +3,27 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "bots" / "qq"))
 
 import bot  # noqa: E402
+import llm  # noqa: E402
 
 
 class BotParsingTests(unittest.TestCase):
     def setUp(self):
         bot.SETTINGS.clear()
-        bot.SETTINGS.update({"self_id": 10000, "reply_max_chars": 600, "cooldown_seconds": 0})
+        bot.SETTINGS.update(
+            {
+                "self_id": 10000,
+                "reply_max_chars": 600,
+                "cooldown_seconds": 0,
+                "llm": {"enabled": True, "model": "test-model"},
+            }
+        )
 
     def test_split_cq_string(self):
         segments = bot.split_segments("[CQ:at,qq=10000] 符木是什么")
@@ -45,16 +54,17 @@ class BotParsingTests(unittest.TestCase):
             "user_id": 2,
             "message": [{"type": "text", "data": {"text": "符木是什么"}}],
         }
-        reply, _ = bot.build_reply(event)
-        self.assertIsNone(reply)
+        with mock.patch.object(llm, "chat", return_value="符木就是带符咒木桩的号喵。"):
+            reply, _ = bot.build_reply(event)
+            self.assertIsNone(reply)
 
-        event["message"] = [
-            {"type": "at", "data": {"qq": "10000"}},
-            {"type": "text", "data": {"text": " 符木是什么"}},
-        ]
-        reply, _ = bot.build_reply(event)
-        self.assertIsNotNone(reply)
-        self.assertIn("符木", reply)
+            event["message"] = [
+                {"type": "at", "data": {"qq": "10000"}},
+                {"type": "text", "data": {"text": " 符木是什么"}},
+            ]
+            reply, _ = bot.build_reply(event)
+            self.assertIsNotNone(reply)
+            self.assertIn("符木", reply)
 
     def test_group_whitelist(self):
         bot.SETTINGS["groups"] = [1108358061]
@@ -68,12 +78,13 @@ class BotParsingTests(unittest.TestCase):
                 {"type": "text", "data": {"text": " 符木是什么"}},
             ],
         }
-        reply, _ = bot.build_reply(event)
-        self.assertIsNone(reply)
+        with mock.patch.object(llm, "chat", return_value="符木来啦喵。"):
+            reply, _ = bot.build_reply(event)
+            self.assertIsNone(reply)
 
-        event["group_id"] = 1108358061
-        reply, _ = bot.build_reply(event)
-        self.assertIsNotNone(reply)
+            event["group_id"] = 1108358061
+            reply, _ = bot.build_reply(event)
+            self.assertIsNotNone(reply)
 
     def test_private_mode_admins_only(self):
         bot.SETTINGS["admins"] = [413676978]
@@ -84,21 +95,45 @@ class BotParsingTests(unittest.TestCase):
             "user_id": 111,
             "message": [{"type": "text", "data": {"text": "符木是什么"}}],
         }
-        reply, _ = bot.build_reply(event)
-        self.assertIsNone(reply)
+        with mock.patch.object(llm, "chat", return_value="收到喵。"):
+            reply, _ = bot.build_reply(event)
+            self.assertIsNone(reply)
 
-        event["user_id"] = 413676978
-        reply, _ = bot.build_reply(event)
-        self.assertIsNotNone(reply)
+            event["user_id"] = 413676978
+            reply, _ = bot.build_reply(event)
+            self.assertIsNotNone(reply)
 
-    def test_answer_strips_question_affixes(self):
+    def test_retrieve_strips_question_affixes_and_mechanics(self):
+        info = bot.retrieve("符木是什么")
+        self.assertIsNotNone(info["term"])
+        self.assertEqual(info["term"]["term"], "符木")
+
+        deep_info = bot.retrieve("潜行的背刺伤害怎么算")
+        self.assertIsNotNone(deep_info["deep"])
+
+    def test_llm_failure_returns_offline_without_fallback(self):
+        with mock.patch.object(llm, "chat", side_effect=RuntimeError("boom")):
+            reply = bot.answer("符木是什么", "1", "2")
+        self.assertEqual(reply, bot.DEFAULT_OFFLINE_REPLY)
+        self.assertEqual(bot.LAST_ROUTE["path"], "offline")
+        self.assertNotIn("符木", reply)
+
+    def test_llm_disabled_returns_offline_without_fallback(self):
+        bot.SETTINGS["llm"] = {"enabled": False}
         reply = bot.answer("符木是什么", "1", "2")
-        self.assertTrue(reply.startswith("符木："))
+        self.assertEqual(reply, bot.DEFAULT_OFFLINE_REPLY)
+        self.assertEqual(bot.LAST_ROUTE["path"], "offline")
 
-    def test_mechanics_trigger(self):
-        reply = bot.answer("潜行的背刺伤害怎么算", "1", "3")
-        self.assertIn("潜行", reply)
-        self.assertIn("背刺", reply)
+    def test_clean_reply_strips_markdown(self):
+        cleaned = bot.clean_reply("**符木**就是 `符咒木桩`\n- 第一点\n# 标题")
+        self.assertNotIn("**", cleaned)
+        self.assertNotIn("`", cleaned)
+        self.assertNotIn("#", cleaned)
+
+    def test_persona_uses_xiaoming(self):
+        self.assertIn("小名bot", llm.DEFAULT_SYSTEM_PROMPT)
+        self.assertIn("小名", llm.DEFAULT_SYSTEM_PROMPT)
+        self.assertIn("哈气", llm.DEFAULT_SYSTEM_PROMPT)
 
 
 if __name__ == "__main__":
