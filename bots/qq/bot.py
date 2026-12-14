@@ -145,13 +145,25 @@ def short(text: str, limit: int) -> str:
     return text[: limit - 1].rstrip() + "…"
 
 
+def clean_reply(text: str) -> str:
+    """去掉模型偶尔漏出的 Markdown 痕迹，让发言像普通群聊。"""
+    if not text:
+        return ""
+    value = text.replace("`", "")
+    value = re.sub(r"\*\*([^*]*)\*\*", r"\1", value)
+    value = re.sub(r"^\s*#{1,6}\s*(.+?)\s*$", r"\1", value, flags=re.M)
+    value = re.sub(r"^\s*[-*+]\s+", "", value, flags=re.M)
+    value = re.sub(r"^\s*\d+[.、)]\s+", "", value, flags=re.M)
+    value = value.replace("|", " ")
+    value = re.sub(r"[ \t]+", " ", value)
+    value = re.sub(r"\n{2,}", "\n", value)
+    return value.strip()
+
+
 def load_system_prompt() -> str:
-    path = ROOT / "agents" / "qq-group-bot.md"
-    try:
-        text = path.read_text(encoding="utf-8").strip()
-    except OSError:
-        text = ""
-    return text or llm.DEFAULT_SYSTEM_PROMPT
+    # 人格提示词单独维护在 llm.py：agents/qq-group-bot.md 是给宿主和工具用的说明，
+    # 直接喂给模型会带出工具腔和 Markdown 格式。
+    return llm.DEFAULT_SYSTEM_PROMPT
 
 
 SYSTEM_PROMPT = ""
@@ -186,22 +198,21 @@ def retrieval_reply(question: str, info: dict[str, Any]) -> str:
         if term.get("outdated"):
             lines.append("（这是历史说法，别当现行规则用。）")
         if wants_mechanics and info.get("deep"):
-            body = re.sub(r"^#+\s*", "", info["deep"]["mechanics"][0]["mechanics"], flags=re.M)
-            lines.append(short(body, 450))
+            lines.append(short(llm.plain(info["deep"]["mechanics"][0]["mechanics"]), 450))
         return short("\n".join(lines), SETTINGS["reply_max_chars"])
 
     if hits:
         picked = hits[:3]
-        lines = ["听到几个词，先按知识库说说："]
+        parts = []
         for item in picked:
-            flag = "（过时说法）" if item.get("outdated") else ""
+            flag = "（老说法了）" if item.get("outdated") else ""
             alias = ""
             if item.get("matched_text") and item["matched_text"] != item["term"]:
-                alias = f"「{item['matched_text']}」→"
-            lines.append(f"· {alias}{item['term']}{flag}：{item['definition']}")
+                alias = f"{item['matched_text']}说的是{item['term']}，"
+            parts.append(f"{alias}{item['term']}{flag}：{item['definition']}")
+        lines = ["".join(parts)]
         if wants_mechanics and info.get("deep"):
-            body = re.sub(r"^#+\s*", "", info["deep"]["mechanics"][0]["mechanics"], flags=re.M)
-            lines.append(short(body, 450))
+            lines.append(short(llm.plain(info["deep"]["mechanics"][0]["mechanics"]), 450))
         elif len(lines) >= 2:
             lines.append("要我展开哪个的机制，直接接着问。")
         if FORTUNE_QUESTION.search(question):
@@ -372,7 +383,7 @@ def build_reply(event: dict[str, Any]) -> tuple[str | None, str]:
         return None, text
     COOLDOWN[key] = now
 
-    reply = answer(text, group_id, sender)
+    reply = clean_reply(answer(text, group_id, sender))
     try:
         kb.log_interaction(
             user_message=text,

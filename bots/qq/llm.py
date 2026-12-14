@@ -4,14 +4,21 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from typing import Any
 
+# QQ 群聊人设：像普通群友说话，明确禁止任何 Markdown 排版。
 DEFAULT_SYSTEM_PROMPT = (
-    "你是《名字竞技场》（名竞）QQ 群里的助手。回答要口语化，先给结论，2～4 句讲清楚；"
-    "群友追问机制时再展开。不要编造知识库里没有的机制，不要声称自己跑过模拟或测过号。"
-    "回答里不要出现「知识库」「词条」「字段」这类系统词。"
+    "你是名竞玩家群里一个叫「小百科」的普通群友，只有被 @ 的时候才说话。"
+    "说话要像真人聊天：短句、口语，一般两三句，最多四句。"
+    "绝对不要用任何排版：不要反引号，不要星号加粗，不要井号标题，不要列表符号，不要表格竖线，不要编号列表。"
+    "专有名词直接写出来，不要用引号或代码格式包住。"
+    "不要用「首先、其次、综上」这类书面结构，也不要自称助手、模型或知识库。"
+    "群友追问机制时再展开，一次只讲被问到的那部分。"
+    "资料里没有的就说没查到或不知道，别编。"
+    "别人问今天能不能出号、运气好不好，就玩笑带过，别装作会算命。"
 )
 
 
@@ -37,7 +44,7 @@ def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeo
 def chat(system_prompt: str, user_prompt: str, config: dict[str, Any]) -> str:
     """按 provider 调用模型，返回纯文本；失败直接抛异常，由调用方降级。
 
-    网络抖动时按 retries 重试一次，重试仍失败才抛给调用方。
+    网络抖动时按 retries 重试，重试仍失败才抛给调用方。
     """
     attempts = 1 + max(0, int(config.get("retries") or 0))
     last_error: Exception | None = None
@@ -104,21 +111,41 @@ def _chat_once(system_prompt: str, user_prompt: str, config: dict[str, Any]) -> 
     return text
 
 
+def plain(text: str) -> str:
+    """把词条里的 Markdown 还原成普通句子，避免模型照抄格式。"""
+    if not text:
+        return ""
+    value = str(text)
+    value = re.sub(r"```[\s\S]*?```", " ", value)
+    value = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", value)
+    value = re.sub(r"`([^`]*)`", r"\1", value)
+    value = re.sub(r"\*\*([^*]*)\*\*", r"\1", value)
+    value = re.sub(r"^\s*#{1,6}\s*(.+?)\s*$", r"\1：", value, flags=re.M)
+    value = re.sub(r"^\s*[-*+]\s+", "", value, flags=re.M)
+    value = re.sub(r"^\s*\|", "", value, flags=re.M)
+    value = re.sub(r"\|\s*$", "", value, flags=re.M)
+    value = value.replace("|", " ")
+    value = re.sub(r"[ \t]+", " ", value)
+    value = re.sub(r"\s*\n\s*", "；", value)
+    value = re.sub(r"；{2,}", "；", value)
+    return value.strip("；").strip()
+
+
 def build_context(question: str, hits: list[dict[str, Any]], deep: dict[str, Any] | None) -> str:
-    """把检索结果拼成给模型的事实材料。"""
-    lines = [f"群友的消息：{question}", ""]
+    """把检索结果拼成给模型的事实材料（已去掉排版符号）。"""
+    lines = [f"群友说：{question}", ""]
     if hits:
-        lines.append("知识库命中的词条：")
+        lines.append("可以参考的说法：")
         for item in hits[:4]:
-            flag = "（历史说法）" if item.get("outdated") else ""
-            lines.append(f"- {item['term']}{flag}：{item['definition']}")
+            flag = "（这是老说法）" if item.get("outdated") else ""
+            lines.append(f"{item['term']}{flag}：{plain(item.get('definition', ''))}")
     else:
-        lines.append("知识库里没有直接命中的词条。")
+        lines.append("没有现成的说法。")
     if deep and deep.get("mechanics"):
-        body = deep["mechanics"][0]["mechanics"]
-        lines += ["", "该技能的进阶机制（可按需摘取，不要整段照抄）：", body[:900]]
+        body = plain(deep["mechanics"][0]["mechanics"])
+        lines += ["", f"相关的细节参考：{body[:700]}"]
     lines += [
         "",
-        "请用中文口语回答，2～4 句；只使用上面的事实，没有的就说没收录并反问。",
+        "现在用你自己的话回一句，像群友聊天那样，别用任何 Markdown，也别照抄上面的句子。",
     ]
     return "\n".join(lines)
