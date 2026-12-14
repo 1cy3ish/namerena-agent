@@ -57,6 +57,8 @@ def load_config(path: Path) -> dict[str, Any]:
         "webhook_token": "",
         "self_id": 0,
         "admins": [],
+        "groups": [],
+        "private_mode": "admins",
         "reply_max_chars": 800,
         "cooldown_seconds": 3,
     }
@@ -330,18 +332,26 @@ def build_reply(event: dict[str, Any]) -> tuple[str | None, str]:
     group_id = str(event.get("group_id") or "")
 
     if message_type == "group":
+        allowed = {str(g) for g in SETTINGS.get("groups") or []}
+        if allowed and group_id not in allowed:
+            return None, ""
         segments = split_segments(event.get("message"))
         text, mentioned = strip_at(segments, self_id)
         if not mentioned:
             return None, text
     elif message_type == "private":
+        mode = str(SETTINGS.get("private_mode") or "admins").lower()
+        if mode == "off":
+            return None, ""
+        if mode == "admins" and sender not in {str(a) for a in SETTINGS.get("admins", [])}:
+            return None, ""
         segments = split_segments(event.get("message"))
         text = "".join(
             str(seg.get("data", {}).get("text", ""))
             for seg in segments
             if seg.get("type") == "text"
         ).strip()
-        if not text.startswith("/kb"):
+        if not text:
             return None, text
     else:
         return None, ""
@@ -349,6 +359,11 @@ def build_reply(event: dict[str, Any]) -> tuple[str | None, str]:
     command = handle_admin_command(text, sender)
     if command is not None:
         return command, text
+
+    # 私聊里允许带 /kb 前缀提问，解析时去掉
+    text = re.sub(r"^/kb\s*", "", text).strip()
+    if not text:
+        return None, ""
 
     key = (group_id or "private", sender)
     now = time.time()
@@ -482,11 +497,14 @@ def serve() -> None:
 def self_test(question: str) -> int:
     """不上报、不发消息，只验证解析与回答逻辑。"""
     SETTINGS["self_id"] = SETTINGS.get("self_id") or 10000
+    groups = SETTINGS.get("groups") or []
+    group_id = int(groups[0]) if groups else 999999
+    sender = (SETTINGS.get("admins") or [123456])[0]
     event = {
         "post_type": "message",
         "message_type": "group",
-        "group_id": 999999,
-        "user_id": 123456,
+        "group_id": group_id,
+        "user_id": sender,
         "message_id": 1,
         "message": [
             {"type": "at", "data": {"qq": str(SETTINGS["self_id"])}},

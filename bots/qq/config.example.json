@@ -6,6 +6,8 @@
   "webhook_token": "给 NapCat 上报事件用的 token，自己生成一串随机字符",
   "self_id": 0,
   "admins": [123456789],
+  "groups": [1108358061],
+  "private_mode": "admins",
   "reply_max_chars": 800,
   "cooldown_seconds": 3
 }

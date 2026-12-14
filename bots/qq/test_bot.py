@@ -56,6 +56,41 @@ class BotParsingTests(unittest.TestCase):
         self.assertIsNotNone(reply)
         self.assertIn("符木", reply)
 
+    def test_group_whitelist(self):
+        bot.SETTINGS["groups"] = [1108358061]
+        event = {
+            "post_type": "message",
+            "message_type": "group",
+            "group_id": 999,
+            "user_id": 413676978,
+            "message": [
+                {"type": "at", "data": {"qq": "10000"}},
+                {"type": "text", "data": {"text": " 符木是什么"}},
+            ],
+        }
+        reply, _ = bot.build_reply(event)
+        self.assertIsNone(reply)
+
+        event["group_id"] = 1108358061
+        reply, _ = bot.build_reply(event)
+        self.assertIsNotNone(reply)
+
+    def test_private_mode_admins_only(self):
+        bot.SETTINGS["admins"] = [413676978]
+        bot.SETTINGS["private_mode"] = "admins"
+        event = {
+            "post_type": "message",
+            "message_type": "private",
+            "user_id": 111,
+            "message": [{"type": "text", "data": {"text": "符木是什么"}}],
+        }
+        reply, _ = bot.build_reply(event)
+        self.assertIsNone(reply)
+
+        event["user_id"] = 413676978
+        reply, _ = bot.build_reply(event)
+        self.assertIsNotNone(reply)
+
     def test_answer_strips_question_affixes(self):
         reply = bot.answer("符木是什么", "1", "2")
         self.assertTrue(reply.startswith("符木："))

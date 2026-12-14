@@ -1,5 +1,56 @@
 {
   "schema_version": "0.1",
   "description": "QQ 群聊机器人收集的新黑话或词条补充草案；在管理员确认采纳前，不写入正式知识库。",
-  "proposals": []
+  "proposals": [
+    {
+      "proposal_id": "prop-20261214-001",
+      "action": "create",
+      "target_term_id": null,
+      "review_status": "needs_info",
+      "submitted_at": "2026-12-14T10:40:55+08:00",
+      "submitted_by": "413676978",
+      "group_id": "1079992837",
+      "raw_context": "我武赛能夺冠吗？",
+      "follow_up_question": "这是指号、战队、评分，还是某种操作？",
+      "entry": {
+        "proposed_id": "",
+        "term": "我武赛能夺冠吗？",
+        "aliases": [],
+        "definition": "",
+        "detailed_description": "群聊里出现但知识库未收录",
+        "category": "community",
+        "outdated": false
+      },
+      "conflicts_detected": [],
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "review_note": "",
+      "committed_term_id": null
+    },
+    {
+      "proposal_id": "prop-20261214-002",
+      "action": "create",
+      "target_term_id": null,
+      "review_status": "needs_info",
+      "submitted_at": "2026-12-14T10:41:45+08:00",
+      "submitted_by": "2128152357",
+      "group_id": "1079992837",
+      "raw_context": "nsfw",
+      "follow_up_question": "这是指号、战队、评分，还是某种操作？",
+      "entry": {
+        "proposed_id": "",
+        "term": "nsfw",
+        "aliases": [],
+        "definition": "",
+        "detailed_description": "群聊里出现但知识库未收录",
+        "category": "community",
+        "outdated": false
+      },
+      "conflicts_detected": [],
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "review_note": "",
+      "committed_term_id": null
+    }
+  ]
 }
