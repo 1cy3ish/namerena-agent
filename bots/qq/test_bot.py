@@ -54,7 +54,7 @@ class BotParsingTests(unittest.TestCase):
             "user_id": 2,
             "message": [{"type": "text", "data": {"text": "符木是什么"}}],
         }
-        with mock.patch.object(llm, "chat", return_value="符木就是带符咒木桩的号喵。"):
+        with mock.patch.object(llm, "chat", return_value="符木就是带符咒木桩的号。"):
             reply, _ = bot.build_reply(event)
             self.assertIsNone(reply)
 
@@ -78,7 +78,7 @@ class BotParsingTests(unittest.TestCase):
                 {"type": "text", "data": {"text": " 符木是什么"}},
             ],
         }
-        with mock.patch.object(llm, "chat", return_value="符木来啦喵。"):
+        with mock.patch.object(llm, "chat", return_value="符木是带符咒木桩的号。"):
             reply, _ = bot.build_reply(event)
             self.assertIsNone(reply)
 
@@ -95,7 +95,7 @@ class BotParsingTests(unittest.TestCase):
             "user_id": 111,
             "message": [{"type": "text", "data": {"text": "符木是什么"}}],
         }
-        with mock.patch.object(llm, "chat", return_value="收到喵。"):
+        with mock.patch.object(llm, "chat", return_value="收到。"):
             reply, _ = bot.build_reply(event)
             self.assertIsNone(reply)
 
@@ -130,10 +130,11 @@ class BotParsingTests(unittest.TestCase):
         self.assertNotIn("`", cleaned)
         self.assertNotIn("#", cleaned)
 
-    def test_persona_uses_xiaoming(self):
-        self.assertIn("小名bot", llm.DEFAULT_SYSTEM_PROMPT)
-        self.assertIn("小名", llm.DEFAULT_SYSTEM_PROMPT)
-        self.assertIn("哈气", llm.DEFAULT_SYSTEM_PROMPT)
+    def test_default_prompt_has_no_persona_quirks(self):
+        for word in ("猫娘", "哈气", "炸毛", "喵", "活泼友善", "好奇心"):
+            self.assertNotIn(word, llm.DEFAULT_SYSTEM_PROMPT)
+            self.assertNotIn(word, bot.DEFAULT_OFFLINE_REPLY)
+        self.assertIn("Markdown", llm.DEFAULT_SYSTEM_PROMPT)
 
 
 if __name__ == "__main__":

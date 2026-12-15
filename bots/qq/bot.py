@@ -41,7 +41,7 @@ QUESTION_AFFIXES = re.compile(
 )
 PROPOSAL_COMMAND = re.compile(r"^/kb\s+(待审|草案|采纳|退回|状态)(?:\s+(\S+))?(?:\s+(.+))?$", re.S)
 
-DEFAULT_OFFLINE_REPLY = "小名掉线了喵，等会儿再叫我吧。"
+DEFAULT_OFFLINE_REPLY = "小名掉线了，等会儿再试试吧。"
 
 SETTINGS: dict[str, Any] = {}
 COOLDOWN: dict[tuple[str, str], float] = {}
@@ -163,7 +163,7 @@ def clean_reply(text: str) -> str:
 
 
 def load_system_prompt() -> str:
-    # 人格提示词单独维护在 llm.py：agents/qq-group-bot.md 是给宿主和工具用的说明，
+    # 默认提示词单独维护在 llm.py：agents/qq-group-bot.md 是给宿主和工具用的说明，
     # 直接喂给模型会带出工具腔和 Markdown 格式。
     return llm.DEFAULT_SYSTEM_PROMPT
 
@@ -197,7 +197,7 @@ def answer(question: str, group_id: str, user_id: str) -> str:
     """用模型组织回答；模型不可用或报错时统一回一行掉线提示，不退回纯检索。"""
     q = question.strip()
     if not q:
-        return "在喵！叫小名有什么事呀？黑话、技能机制或者哪个号的来历都可以问我。"
+        return "在，有什么想问的？黑话、技能机制或者某个号的来历都可以。"
 
     llm_config = SETTINGS.get("llm") or {}
     if not llm_config.get("enabled"):
@@ -248,7 +248,7 @@ def handle_admin_command(text: str, user_id: str) -> str | None:
         return None
     action, arg, extra = match.group(1), match.group(2) or "", match.group(3) or ""
     if str(user_id) not in {str(a) for a in SETTINGS.get("admins", [])}:
-        return "哈！这个命令只有管理员能用喵。"
+        return "这个命令只有管理员能用。"
 
     if action == "待审":
         data = kb.list_proposals(status="pending")
