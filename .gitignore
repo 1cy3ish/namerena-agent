@@ -21,6 +21,7 @@ data/raw/*
 data/raw/provided/*
 !data/raw/provided/qq群bot.txt
 !data/raw/provided/DataStructure4-Readme.md
+!data/raw/provided/名竞灰皮书2.0.pptx
 data/processed/
 *.log
 

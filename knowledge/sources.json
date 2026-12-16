@@ -1776,6 +1776,26 @@
       "accessed_at": "2026-11-17",
       "read_status": "retrieved",
       "notes": "next_u8() 与 boss_immune_threshold 比较；阈值不是百分数，须由对应状态调用。"
+    },
+    {
+      "id": "ladder-teams-roster",
+      "title": "民间天梯战队列表（仅主队，含副队分组）",
+      "type": "community",
+      "url": "https://shenjack.top:10007/teams?q=&expired_filter_enabled=0&primary_only=1&status_1a=all&status_2a=all",
+      "accessed_at": "2026-12-13",
+      "read_status": "retrieved",
+      "notes": "读取时页面显示 83 支主队，每张卡片给出主队名、注册时间与可展开的副队清单；玩家与战队的归属关系按页面分组转录。剔除名单、把 Flying_hq 并入 tyakasha、把 INKER))_α 并入 PKdom、以及主队名 <§Yae_Miko_PKdom§> 改用 PKdom 称呼，均来自维护者说明。页面内容随时间变化，本条目只反映读取时点的阵容。"
+    },
+    {
+      "id": "greybook-2",
+      "title": "名竞灰皮书2.0（社区进阶机制手册）",
+      "type": "community",
+      "local_path": "data/raw/provided/名竞灰皮书2.0.pptx",
+      "sha256_file": "9a09d15c0ef4afc3dd708c620111eea89d05221dd5421e821849e7c91e4c5018",
+      "accessed_at": "2026-12-13",
+      "read_status": "provided",
+      "notes": "维护者提供的社区进阶机制手册，一作夜冴、二作 Shabby_fish，共 49 页。逐页读取了全部文本与表格；技能判定与结算细节按原文转录到 knowledge/community/tutorials-and-history/skill-mechanics.json。背刺与会心一击的伤害算式、附录流程图只以图片给出，文本层无法还原，正文已标注待核实。作者自述技能特性来自 tswn-core 源码扒取，但未逐条给出源码位置。",
+      "version_status": "provided_document"
     }
   ]
 }
