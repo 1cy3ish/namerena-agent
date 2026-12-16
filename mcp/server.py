@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import sys
 import time
 from pathlib import Path
@@ -22,6 +23,11 @@ SERVER_INFO = {
 }
 
 PROTOCOL_VERSION = "2024-11-05"
+
+
+def _disabled_tools() -> set[str]:
+    raw = os.environ.get("NAMERENA_MCP_DISABLED_TOOLS", "")
+    return {item.strip() for item in raw.split(",") if item.strip()}
 
 _stderr_logger = logging.getLogger("namerena.mcp")
 if not _stderr_logger.handlers:
@@ -152,6 +158,7 @@ def handle_request(request: dict[str, Any]) -> dict[str, Any] | None:
         return {"jsonrpc": "2.0", "id": req_id, "result": {}}
 
     if method == "tools/list":
+        disabled = _disabled_tools()
         tools = [
             {
                 "name": schema["name"],
@@ -159,6 +166,7 @@ def handle_request(request: dict[str, Any]) -> dict[str, Any] | None:
                 "inputSchema": schema["parameters"],
             }
             for schema in kb.get_function_schemas()
+            if schema["name"] not in disabled
         ]
         kb.record_event("mcp_request", {"method": method, "id": req_id, "tool_count": len(tools)})
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools}}
@@ -167,6 +175,8 @@ def handle_request(request: dict[str, Any]) -> dict[str, Any] | None:
         tool_name = params.get("name", "")
         arguments = params.get("arguments") or {}
         try:
+            if tool_name in _disabled_tools():
+                raise PermissionError(f"Tool disabled by server policy: {tool_name}")
             payload = _dispatch_tool(tool_name, arguments)
             elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
             _stderr_logger.info("tools/call %s ok (%.2f ms)", tool_name, elapsed_ms)
