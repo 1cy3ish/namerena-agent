@@ -229,6 +229,12 @@ def handle_request(request: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def main() -> int:
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8")
+            except Exception:  # noqa: BLE001
+                pass
     _stderr_logger.info("Starting namerena-knowledge MCP stdio server")
     for line in sys.stdin:
         raw = line.strip()
