@@ -8182,7 +8182,10 @@
     {
       "id": "player-shabby-fish",
       "term": "Shabby_fish",
-      "aliases": [],
+      "aliases": [
+        "沙冰鱼",
+        "sby"
+      ],
       "definition": "名竞天梯玩家，主队为「Shabby_fish」。",
       "category": "player",
       "status": "source_supported",
@@ -8190,8 +8193,9 @@
         "ladder-teams-roster"
       ],
       "checked_at": "2026-12-13",
-      "detailed_description": "### 战队\n\n- `Shabby_fish`（主队）\n- `OldComputerBigDeal_`（副队）\n- `CO₃²⁻`（副队）\n\n主队注册时间：2025-09-28。",
-      "outdated": false
+      "detailed_description": "### 战队\n\n- `Shabby_fish`（主队）\n- `OldComputerBigDeal_`（副队）\n- `CO₃²⁻`（副队）\n\n主队注册时间：2025-09-28。\n\n谐音沙冰鱼，简写sby",
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-powerless",
@@ -8204,8 +8208,9 @@
         "ladder-teams-roster"
       ],
       "checked_at": "2026-12-13",
-      "detailed_description": "### 战队\n\n- `powerless`（主队）\n\n主队注册时间：2025-10-09。",
-      "outdated": false
+      "detailed_description": "### 战队\n\n- `powerless`（主队）\n- `powerful`（副队）\n\n主队注册时间：2025-10-09。\n\n### 说明\n实际上，powerless本人早已退游，本战队出现在天梯上完全是因为开发者沙冰鱼想使用`<input><br>ce0Y2rz@powerless`这个号进行测试，仅临时借用。\n\n### 成就\n开发pl测号器，推动名竞从量子波动时代进入核时代",
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-chenghongyaoyang",
@@ -8223,7 +8228,7 @@
     },
     {
       "id": "player-ai",
-      "term": "爱",
+      "term": "abruce",
       "aliases": [],
       "definition": "名竞天梯玩家，主队为「爱」。",
       "category": "player",
@@ -8232,13 +8237,17 @@
         "ladder-teams-roster"
       ],
       "checked_at": "2026-12-13",
-      "detailed_description": "### 战队\n\n- `爱`（主队）\n- `柚子不是油渍`（副队）\n- `abruce`（副队）\n- `1919810`（副队）\n\n主队注册时间：2025-10-09。",
-      "outdated": false
+      "detailed_description": "### 战队\n\n- `爱`（主队）\n- `abruce`（副队）\n- `1919810`（副队）\n\n主队注册时间：2025-10-09。",
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-tigerstar",
       "term": "TigerStar",
-      "aliases": [],
+      "aliases": [
+        "虎星",
+        "豹星"
+      ],
       "definition": "名竞天梯玩家，主队为「TigerStar」。",
       "category": "player",
       "status": "source_supported",
@@ -8247,12 +8256,16 @@
       ],
       "checked_at": "2026-12-13",
       "detailed_description": "### 战队\n\n- `TigerStar`（主队）\n\n主队注册时间：2025-10-10。",
-      "outdated": false
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-afterglow",
       "term": "Afterglow",
-      "aliases": [],
+      "aliases": [
+        "astra0",
+        "a0"
+      ],
       "definition": "名竞天梯玩家，主队为「Afterglow」。",
       "category": "player",
       "status": "source_supported",
@@ -8261,7 +8274,8 @@
       ],
       "checked_at": "2026-12-13",
       "detailed_description": "### 战队\n\n- `Afterglow`（主队）\n\n主队注册时间：2025-10-10。",
-      "outdated": false
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-candle",
@@ -8322,7 +8336,9 @@
     {
       "id": "player-squall",
       "term": "Squall",
-      "aliases": [],
+      "aliases": [
+        "丝瓜"
+      ],
       "definition": "名竞天梯玩家，主队为「Squall」。",
       "category": "player",
       "status": "source_supported",
@@ -8330,13 +8346,17 @@
         "ladder-teams-roster"
       ],
       "checked_at": "2026-12-13",
-      "detailed_description": "### 战队\n\n- `Squall`（主队）\n- `昀澤`（副队）\n- `Asunder`（副队）\n\n主队注册时间：2025-10-11。",
-      "outdated": false
+      "detailed_description": "### 战队\n\n- `Squall`（主队）\n- `昀澤`（副队）\n- `Asunder`（副队）\n\n主队注册时间：2025-10-11。\n\n丝瓜为Squall谐音",
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-xj-liandui",
-      "term": "XJ联队",
-      "aliases": [],
+      "term": "曙光",
+      "aliases": [
+        "shenmadongdong",
+        "smdd"
+      ],
       "definition": "名竞天梯玩家，主队为「XJ联队」。",
       "category": "player",
       "status": "source_supported",
@@ -8345,11 +8365,12 @@
       ],
       "checked_at": "2026-12-13",
       "detailed_description": "### 战队\n\n- `XJ联队`（主队）\n- `nan`（副队）\n- `樱花庄`（副队）\n- `cyclone`（副队）\n- `长尾山雀`（副队）\n\n主队注册时间：2025-10-11。",
-      "outdated": false
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-sixiangke",
-      "term": "四象柯",
+      "term": "阿郎",
       "aliases": [],
       "definition": "名竞天梯玩家，主队为「四象柯」。",
       "category": "player",
@@ -8359,11 +8380,12 @@
       ],
       "checked_at": "2026-12-13",
       "detailed_description": "### 战队\n\n- `四象柯`（主队）\n- `四象霄`（副队）\n- `四象樨`（副队）\n- `幻景殇`（副队）\n- `柯1梦铃`（副队）\n- `幻景隐`（副队）\n- `柯2云霞`（副队）\n- `四象谷`（副队）\n\n主队注册时间：2025-10-11。",
-      "outdated": false
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-807139",
-      "term": "807139",
+      "term": "szy",
       "aliases": [],
       "definition": "名竞天梯玩家，主队为「807139」。",
       "category": "player",
@@ -8373,7 +8395,8 @@
       ],
       "checked_at": "2026-12-13",
       "detailed_description": "### 战队\n\n- `807139`（主队）\n- `送分_szy`（副队）\n- `_s_z_y_`（副队）\n\n主队注册时间：2025-10-11。",
-      "outdated": false
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-suancheng",
@@ -8392,7 +8415,9 @@
     {
       "id": "player-mangqi",
       "term": "芒萁",
-      "aliases": [],
+      "aliases": [
+        "芒key"
+      ],
       "definition": "名竞天梯玩家，主队为「芒萁」。",
       "category": "player",
       "status": "source_supported",
@@ -8400,8 +8425,9 @@
         "ladder-teams-roster"
       ],
       "checked_at": "2026-12-13",
-      "detailed_description": "### 战队\n\n- `芒萁`（主队）\n- `man7`（副队）\n- `Al³⁺`（副队）\n\n主队注册时间：2025-10-11。",
-      "outdated": false
+      "detailed_description": "### 战队\n\n- `芒萁`（主队）\n- `man7`（副队）\n- `Al³⁺`（副队）\n\n主队注册时间：2025-10-11。\n\n芒萁猴儿了->monkey，谐音芒key",
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-wucan",
@@ -8477,8 +8503,10 @@
     },
     {
       "id": "player-luotianyi",
-      "term": "LuoTianyi",
-      "aliases": [],
+      "term": "PrincessQi",
+      "aliases": [
+        "pcq"
+      ],
       "definition": "名竞天梯玩家，主队为「LuoTianyi」。",
       "category": "player",
       "status": "source_supported",
@@ -8486,8 +8514,9 @@
         "ladder-teams-roster"
       ],
       "checked_at": "2026-12-13",
-      "detailed_description": "### 战队\n\n- `LuoTianyi`（主队）\n- `otto`（副队）\n- `名字竞技场`（副队）\n\n主队注册时间：2025-10-11。",
-      "outdated": false
+      "detailed_description": "### 战队\n\n- `LuoTianyi`（主队）\n- `otto`（副队）\n- `名字竞技场`（副队）\n\n注：LuoTianyi实为代管战队（原主：零羽）\n\n主队注册时间：2025-10-11。\n\npcq为PrincessQi简称",
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-runboli",
@@ -8506,7 +8535,9 @@
     {
       "id": "player-shadowt",
       "term": "shadowT",
-      "aliases": [],
+      "aliases": [
+        "sdt"
+      ],
       "definition": "名竞天梯玩家，主队为「shadowT」。",
       "category": "player",
       "status": "source_supported",
@@ -8514,8 +8545,9 @@
         "ladder-teams-roster"
       ],
       "checked_at": "2026-12-13",
-      "detailed_description": "### 战队\n\n- `shadowT`（主队）\n- `lzk`（副队）\n- `幽灵`（副队）\n\n主队注册时间：2025-10-12。",
-      "outdated": false
+      "detailed_description": "### 战队\n\n- `shadowT`（主队）\n- `lzk`（副队）\n- `幽灵`（副队）\n\n主队注册时间：2025-10-12。\n\nsdt为shadowT简称",
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-xingqiujiejing",
@@ -8716,7 +8748,9 @@
     {
       "id": "player-ziweiyuan",
       "term": "紫微垣",
-      "aliases": [],
+      "aliases": [
+        "zwy"
+      ],
       "definition": "名竞天梯玩家，主队为「紫微垣」。",
       "category": "player",
       "status": "source_supported",
@@ -8724,8 +8758,9 @@
         "ladder-teams-roster"
       ],
       "checked_at": "2026-12-13",
-      "detailed_description": "### 战队\n\n- `紫微垣`（主队）\n\n主队注册时间：2025-12-27。",
-      "outdated": false
+      "detailed_description": "### 战队\n\n- `紫微垣`（主队）\n\n主队注册时间：2025-12-27。\n\nzwy为紫微垣简称",
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-mwh",
@@ -8758,7 +8793,9 @@
     {
       "id": "player-tyakasha",
       "term": "tyakasha",
-      "aliases": [],
+      "aliases": [
+        "tya"
+      ],
       "definition": "名竞天梯玩家，主队为「tyakasha」。",
       "category": "player",
       "status": "source_supported",
@@ -8767,7 +8804,8 @@
       ],
       "checked_at": "2026-12-13",
       "detailed_description": "### 战队\n\n- `tyakasha`（主队）\n- `tya`（副队）\n- `Flying_hq`（战队）\n\n主队注册时间：2026-01-18。\n\n`tya` 是 tyakasha 的简称；按维护者说明，`Flying_hq` 也归在该玩家名下。",
-      "outdated": false
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-7cunn",
@@ -8800,7 +8838,9 @@
     {
       "id": "player-quhou",
       "term": "！？区猴猴区？！",
-      "aliases": [],
+      "aliases": [
+        "猴区"
+      ],
       "definition": "名竞天梯玩家，主队为「！？区猴猴区？！」。",
       "category": "player",
       "status": "source_supported",
@@ -8809,7 +8849,8 @@
       ],
       "checked_at": "2026-12-13",
       "detailed_description": "### 战队\n\n- `！？区猴猴区？！`（主队）\n\n主队注册时间：2026-05-07。",
-      "outdated": false
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-inkehacker-nera",
@@ -8883,7 +8924,7 @@
     },
     {
       "id": "player-ling",
-      "term": "凌",
+      "term": "不言",
       "aliases": [],
       "definition": "名竞天梯玩家，主队为「凌」。",
       "category": "player",
@@ -8893,7 +8934,8 @@
       ],
       "checked_at": "2026-12-13",
       "detailed_description": "### 战队\n\n- `凌`（主队）\n- `霄`（副队）\n\n主队注册时间：2026-08-14。",
-      "outdated": false
+      "outdated": false,
+      "context_notes": []
     },
     {
       "id": "player-test1123",
@@ -9066,7 +9108,9 @@
     {
       "id": "name-douyin",
       "term": "抖音",
-      "aliases": [],
+      "aliases": [
+        "tt"
+      ],
       "definition": "名字别称「抖音」对应的完整号：`Tik_Tok #IBxWzGZtr@Shabby_fish`。",
       "category": "name",
       "status": "source_supported",
@@ -9431,7 +9475,16 @@
       ],
       "checked_at": "2026-12-13",
       "detailed_description": "",
-      "outdated": false
+      "outdated": false,
+      "context_notes": [
+        {
+          "context_id": "nickname-ff7898631cb13d77b33b4b8f",
+          "scope": "昵称库补充（待核实）：耗子",
+          "explanation": "由于本号是第一个经典的强铁壁护盾单挑号，后续耗子也指代铁壁护盾号这一类别",
+          "source_ids": [],
+          "checked_at": "2026-12-20"
+        }
+      ]
     },
     {
       "id": "name-shengongzi",
@@ -9450,7 +9503,9 @@
     {
       "id": "name-jingye",
       "term": "京爷",
-      "aliases": [],
+      "aliases": [
+        "百京"
+      ],
       "definition": "名字别称「京爷」对应的完整号：`Beijing_Beijing #buBfAkjNf@Shabby_fish`。",
       "category": "name",
       "status": "source_supported",
@@ -9473,6 +9528,51 @@
       ],
       "checked_at": "2026-12-13",
       "detailed_description": "",
+      "outdated": false
+    },
+    {
+      "id": "name-91e1e5d6067c31ec27f4b2e9",
+      "term": "灭建国",
+      "aliases": [],
+      "category": "name",
+      "definition": "完整号：`たかみや みお RJlQUEzQ4E@霄`。",
+      "detailed_description": "",
+      "status": "unverified",
+      "checked_at": "2026-12-20",
+      "source_ids": [],
+      "context_notes": [
+        {
+          "context_id": "nickname-a3cb6c2c7fb28251eba4158e",
+          "scope": "昵称库补充（待核实）：灭建国",
+          "explanation": "第一个对灭霸有断档胜率的号",
+          "source_ids": [],
+          "checked_at": "2026-12-20"
+        }
+      ],
+      "outdated": false
+    },
+    {
+      "id": "name-f23922eccb2d49713fee02c6",
+      "term": "农神",
+      "aliases": [],
+      "category": "name",
+      "definition": "完整号：`农家尽量爬山礼金@昀澤`。",
+      "detailed_description": "",
+      "status": "unverified",
+      "checked_at": "2026-12-20",
+      "source_ids": [],
+      "outdated": false
+    },
+    {
+      "id": "name-79ccbae9cdcecc0e707037be",
+      "term": "橘子桃子",
+      "aliases": [],
+      "category": "name",
+      "definition": "完整号：`🍊🍑🍆🥕🥑🥬🥜🍆🥕🍆🍅🍇🥒🍌🍒@🥒`。",
+      "detailed_description": "",
+      "status": "unverified",
+      "checked_at": "2026-12-20",
+      "source_ids": [],
       "outdated": false
     }
   ]

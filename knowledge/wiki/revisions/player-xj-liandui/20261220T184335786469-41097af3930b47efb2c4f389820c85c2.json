@@ -1,0 +1,44 @@
+{
+  "revision_id": "41097af3930b47efb2c4f389820c85c2",
+  "term_id": "player-xj-liandui",
+  "timestamp": "2026-12-20T18:43:35.786469+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-xj-liandui",
+    "term": "XJ联队",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「XJ联队」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `XJ联队`（主队）\n- `nan`（副队）\n- `樱花庄`（副队）\n- `cyclone`（副队）\n- `长尾山雀`（副队）\n\n主队注册时间：2025-10-11。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-xj-liandui",
+    "term": "曙光",
+    "aliases": [
+      "shenmadongdong",
+      "smdd"
+    ],
+    "definition": "名竞天梯玩家，主队为「XJ联队」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `XJ联队`（主队）\n- `nan`（副队）\n- `樱花庄`（副队）\n- `cyclone`（副队）\n- `长尾山雀`（副队）\n\n主队注册时间：2025-10-11。",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "7810b9406a1b5f4a095c57236340d69e3624da34aa82ca38a7d3694cfb7d1ce1",
+  "revision": "587eba1d4b6a98f8c8684dde9ca7d0565c5b26244995504138bd435b122641eb"
+}

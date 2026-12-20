@@ -1,0 +1,42 @@
+{
+  "revision_id": "4ba2d02426044662a8828b122d922902",
+  "term_id": "name-douyin",
+  "timestamp": "2026-12-20T19:02:12.395620+08:00",
+  "author": {
+    "user_id": "nickname-library",
+    "teamname": "昵称库"
+  },
+  "summary": "昵称库同步：tt",
+  "before": {
+    "id": "name-douyin",
+    "term": "抖音",
+    "aliases": [],
+    "definition": "名字别称「抖音」对应的完整号：`Tik_Tok #IBxWzGZtr@Shabby_fish`。",
+    "category": "name",
+    "status": "source_supported",
+    "source_ids": [
+      "tutorial-new"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "",
+    "outdated": false
+  },
+  "after": {
+    "id": "name-douyin",
+    "term": "抖音",
+    "aliases": [
+      "tt"
+    ],
+    "definition": "名字别称「抖音」对应的完整号：`Tik_Tok #IBxWzGZtr@Shabby_fish`。",
+    "category": "name",
+    "status": "source_supported",
+    "source_ids": [
+      "tutorial-new"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "",
+    "outdated": false
+  },
+  "base_revision": "c36a1cacb36b57c86b86d8534655c35b9f053bdd6144142e3d29a6c38f101639",
+  "revision": "2ee66703896cc13cfe66ef77b1664909ac33cfeb2e8836baa191ab48eeb81f32"
+}

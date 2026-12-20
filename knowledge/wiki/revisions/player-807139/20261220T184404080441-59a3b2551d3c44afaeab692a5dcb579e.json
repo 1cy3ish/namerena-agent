@@ -1,0 +1,41 @@
+{
+  "revision_id": "59a3b2551d3c44afaeab692a5dcb579e",
+  "term_id": "player-807139",
+  "timestamp": "2026-12-20T18:44:04.080441+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-807139",
+    "term": "807139",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「807139」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `807139`（主队）\n- `送分_szy`（副队）\n- `_s_z_y_`（副队）\n\n主队注册时间：2025-10-11。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-807139",
+    "term": "szy",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「807139」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `807139`（主队）\n- `送分_szy`（副队）\n- `_s_z_y_`（副队）\n\n主队注册时间：2025-10-11。",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "02882df768648cf695de1181dd1623a3ed1c11d26d6ab65be7cc54683a736c8b",
+  "revision": "bd8b5453c6f9f9bdbac0f05fa7479e2340160bee46971fd6b71927ea1fa5892f"
+}

@@ -1,0 +1,41 @@
+{
+  "revision_id": "25f690af514646b6a3352354667711be",
+  "term_id": "player-ling",
+  "timestamp": "2026-12-20T18:50:06.939984+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-ling",
+    "term": "凌",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「凌」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `凌`（主队）\n- `霄`（副队）\n\n主队注册时间：2026-08-14。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-ling",
+    "term": "不言",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「凌」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `凌`（主队）\n- `霄`（副队）\n\n主队注册时间：2026-08-14。",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "d3865057ad7fbf47b8cf3e42f8cd266d1f76abbd2ff0f2bec8b24850a48e1ec5",
+  "revision": "ac5901ff045742bef37bd857b327c4bb5956257d6dfdd47fc58928cb7c1b5701"
+}

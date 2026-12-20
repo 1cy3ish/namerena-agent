@@ -1,0 +1,44 @@
+{
+  "revision_id": "c7d0862fbcc34ea1ab2425b88463f06d",
+  "term_id": "player-afterglow",
+  "timestamp": "2026-12-20T18:41:14.347950+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-afterglow",
+    "term": "Afterglow",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「Afterglow」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `Afterglow`（主队）\n\n主队注册时间：2025-10-10。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-afterglow",
+    "term": "Afterglow",
+    "aliases": [
+      "astra0",
+      "a0"
+    ],
+    "definition": "名竞天梯玩家，主队为「Afterglow」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `Afterglow`（主队）\n\n主队注册时间：2025-10-10。",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "55b7b2192ce2c9d27caa174197b5e190b0fdafe546f9cf19c43472a3e67d358b",
+  "revision": "e5c208ef0a55f1520ec5f01047f904184bde5b652657d26362b40ca12f32de5a"
+}

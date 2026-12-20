@@ -1,0 +1,42 @@
+{
+  "revision_id": "4877475af20a41eeaaf29d7389b8628c",
+  "term_id": "name-jingye",
+  "timestamp": "2026-12-20T19:02:12.464419+08:00",
+  "author": {
+    "user_id": "nickname-library",
+    "teamname": "昵称库"
+  },
+  "summary": "昵称库同步：百京",
+  "before": {
+    "id": "name-jingye",
+    "term": "京爷",
+    "aliases": [],
+    "definition": "名字别称「京爷」对应的完整号：`Beijing_Beijing #buBfAkjNf@Shabby_fish`。",
+    "category": "name",
+    "status": "source_supported",
+    "source_ids": [
+      "tutorial-new"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "",
+    "outdated": false
+  },
+  "after": {
+    "id": "name-jingye",
+    "term": "京爷",
+    "aliases": [
+      "百京"
+    ],
+    "definition": "名字别称「京爷」对应的完整号：`Beijing_Beijing #buBfAkjNf@Shabby_fish`。",
+    "category": "name",
+    "status": "source_supported",
+    "source_ids": [
+      "tutorial-new"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "",
+    "outdated": false
+  },
+  "base_revision": "2a45dc39295e509cfa499fb26844b5450a979180df10d11c9484394b0ee732fb",
+  "revision": "33ab26ddc9601d281c1abb4c9da22591ce30bdf5d9410f4283233b23a88a14da"
+}

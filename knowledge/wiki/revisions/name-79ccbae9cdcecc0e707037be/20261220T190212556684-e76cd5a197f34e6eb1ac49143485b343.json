@@ -1,0 +1,25 @@
+{
+  "revision_id": "e76cd5a197f34e6eb1ac49143485b343",
+  "term_id": "name-79ccbae9cdcecc0e707037be",
+  "timestamp": "2026-12-20T19:02:12.556684+08:00",
+  "author": {
+    "user_id": "nickname-library",
+    "teamname": "昵称库"
+  },
+  "summary": "昵称库同步：橘子桃子",
+  "before": null,
+  "after": {
+    "id": "name-79ccbae9cdcecc0e707037be",
+    "term": "橘子桃子",
+    "aliases": [],
+    "category": "name",
+    "definition": "完整号：`🍊🍑🍆🥕🥑🥬🥜🍆🥕🍆🍅🍇🥒🍌🍒@🥒`。",
+    "detailed_description": "",
+    "status": "unverified",
+    "checked_at": "2026-12-20",
+    "source_ids": [],
+    "outdated": false
+  },
+  "base_revision": null,
+  "revision": "8c251899e393aea3eb3c838253317725a23ea68e7221f038b98d69e882bbbb8d"
+}

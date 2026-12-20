@@ -1,0 +1,41 @@
+{
+  "revision_id": "3ff65d545ce04d8a979b21ae1a2206b7",
+  "term_id": "player-powerless",
+  "timestamp": "2026-12-20T18:39:35.386117+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-powerless",
+    "term": "powerless",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「powerless」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `powerless`（主队）\n\n主队注册时间：2025-10-09。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-powerless",
+    "term": "powerless",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「powerless」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `powerless`（主队）\n- `powerful`（副队）\n\n主队注册时间：2025-10-09。\n\n### 说明\n实际上，powerless本人早已退游，本战队出现在天梯上完全是因为开发者沙冰鱼想使用`<input><br>ce0Y2rz@powerless`这个号进行测试，仅临时借用。\n\n### 成就\n开发pl测号器，推动名竞从量子波动时代进入核时代",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "0c6601e022736dab79608f971ae433c86f464f634949674726da9ce5e95f518e",
+  "revision": "d7521b507ebacf12fcc7097858d1bf11c0c52850133d0545a4d4602d8bc75dcb"
+}

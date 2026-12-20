@@ -1,0 +1,25 @@
+{
+  "revision_id": "550c77d525e14dff8fb37dd6788979de",
+  "term_id": "name-f23922eccb2d49713fee02c6",
+  "timestamp": "2026-12-20T19:02:12.526165+08:00",
+  "author": {
+    "user_id": "nickname-library",
+    "teamname": "昵称库"
+  },
+  "summary": "昵称库同步：农神",
+  "before": null,
+  "after": {
+    "id": "name-f23922eccb2d49713fee02c6",
+    "term": "农神",
+    "aliases": [],
+    "category": "name",
+    "definition": "完整号：`农家尽量爬山礼金@昀澤`。",
+    "detailed_description": "",
+    "status": "unverified",
+    "checked_at": "2026-12-20",
+    "source_ids": [],
+    "outdated": false
+  },
+  "base_revision": null,
+  "revision": "11d10e8b2fb3618922ec646524eea5cd949d0182b020a31a5efef1fabe98c501"
+}

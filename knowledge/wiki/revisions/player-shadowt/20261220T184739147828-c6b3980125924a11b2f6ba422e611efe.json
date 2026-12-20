@@ -1,0 +1,43 @@
+{
+  "revision_id": "c6b3980125924a11b2f6ba422e611efe",
+  "term_id": "player-shadowt",
+  "timestamp": "2026-12-20T18:47:39.147828+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-shadowt",
+    "term": "shadowT",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「shadowT」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `shadowT`（主队）\n- `lzk`（副队）\n- `幽灵`（副队）\n\n主队注册时间：2025-10-12。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-shadowt",
+    "term": "shadowT",
+    "aliases": [
+      "sdt"
+    ],
+    "definition": "名竞天梯玩家，主队为「shadowT」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `shadowT`（主队）\n- `lzk`（副队）\n- `幽灵`（副队）\n\n主队注册时间：2025-10-12。\n\nsdt为shadowT简称",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "c44dd5fae3299932775fbc69cdcd0e2c3a82e212631f3c74b8852546fb795bd3",
+  "revision": "ded9639473c3bffd7809fb0c493864bf9ef414fb9359009e1d1f4f957845d00a"
+}

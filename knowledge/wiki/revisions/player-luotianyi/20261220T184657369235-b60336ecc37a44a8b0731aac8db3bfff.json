@@ -1,0 +1,44 @@
+{
+  "revision_id": "b60336ecc37a44a8b0731aac8db3bfff",
+  "term_id": "player-luotianyi",
+  "timestamp": "2026-12-20T18:46:57.369235+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-luotianyi",
+    "term": "pcq",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「LuoTianyi」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `LuoTianyi`（主队）\n- `otto`（副队）\n- `名字竞技场`（副队）\n\n注：LuoTianyi实为代管战队（原主：零羽）\n\n主队注册时间：2025-10-11。",
+    "outdated": false,
+    "context_notes": []
+  },
+  "after": {
+    "id": "player-luotianyi",
+    "term": "PrincessQi",
+    "aliases": [
+      "pcq"
+    ],
+    "definition": "名竞天梯玩家，主队为「LuoTianyi」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `LuoTianyi`（主队）\n- `otto`（副队）\n- `名字竞技场`（副队）\n\n注：LuoTianyi实为代管战队（原主：零羽）\n\n主队注册时间：2025-10-11。\n\npcq为PrincessQi简称",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "0d1d910bcd220e45517d4ee68e1d93be8455b71de0400ac30a416065a52977cc",
+  "revision": "3ccfd8088ad36cbdb2b86e07ebc924a62acc4bb4e8b95727e806cab94643115d"
+}
