@@ -1,0 +1,44 @@
+{
+  "revision_id": "744c773c08a14db589a31933680f717a",
+  "term_id": "player-tigerstar",
+  "timestamp": "2026-12-20T18:41:56.485611+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-tigerstar",
+    "term": "TigerStar",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「TigerStar」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `TigerStar`（主队）\n\n主队注册时间：2025-10-10。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-tigerstar",
+    "term": "TigerStar",
+    "aliases": [
+      "虎星",
+      "豹星"
+    ],
+    "definition": "名竞天梯玩家，主队为「TigerStar」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `TigerStar`（主队）\n\n主队注册时间：2025-10-10。",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "dafded4a63707907bcf832ac0a2dac44515536a544ad4e5f09666a71db921621",
+  "revision": "0dbb5458f8e559f432c4961c7ca90d1330a6704b9a9bf29ba58a6a2b17d33300"
+}

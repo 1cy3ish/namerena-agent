@@ -1,0 +1,44 @@
+{
+  "revision_id": "3defed02ba404bd688e4fd18b9caf4bd",
+  "term_id": "player-shabby-fish",
+  "timestamp": "2026-12-20T18:35:02.349756+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-shabby-fish",
+    "term": "Shabby_fish",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「Shabby_fish」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `Shabby_fish`（主队）\n- `OldComputerBigDeal_`（副队）\n- `CO₃²⁻`（副队）\n\n主队注册时间：2025-09-28。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-shabby-fish",
+    "term": "Shabby_fish",
+    "aliases": [
+      "沙冰鱼",
+      "sby"
+    ],
+    "definition": "名竞天梯玩家，主队为「Shabby_fish」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `Shabby_fish`（主队）\n- `OldComputerBigDeal_`（副队）\n- `CO₃²⁻`（副队）\n\n主队注册时间：2025-09-28。\n\n谐音沙冰鱼，简写sby",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "8937e2f04a82dc9dcd072260ade40b5833fbfd573d7d0dce59b21acb93645460",
+  "revision": "8d1c0034659c1c2ffd338300dae4e4f110d5b10e18db49fe9d04fc1f886ca0bf"
+}

@@ -1,0 +1,41 @@
+{
+  "revision_id": "4b58986793534f04987b4fdc990a2efa",
+  "term_id": "player-sixiangke",
+  "timestamp": "2026-12-20T18:43:51.509412+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-sixiangke",
+    "term": "四象柯",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「四象柯」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `四象柯`（主队）\n- `四象霄`（副队）\n- `四象樨`（副队）\n- `幻景殇`（副队）\n- `柯1梦铃`（副队）\n- `幻景隐`（副队）\n- `柯2云霞`（副队）\n- `四象谷`（副队）\n\n主队注册时间：2025-10-11。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-sixiangke",
+    "term": "阿郎",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「四象柯」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `四象柯`（主队）\n- `四象霄`（副队）\n- `四象樨`（副队）\n- `幻景殇`（副队）\n- `柯1梦铃`（副队）\n- `幻景隐`（副队）\n- `柯2云霞`（副队）\n- `四象谷`（副队）\n\n主队注册时间：2025-10-11。",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "d310673c6170e5065bb0c58fa9a06c6f26c87e30f2a7ccdaaffdd8dd8ec979ac",
+  "revision": "5b6f0a7dcf7da370cc9b649175f662b1ce776f30b2a12a6cd80966edfd5c85aa"
+}

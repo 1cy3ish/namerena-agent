@@ -1,0 +1,41 @@
+{
+  "revision_id": "5f0c4909d65b4f369155fbf4a87c5c41",
+  "term_id": "player-ai",
+  "timestamp": "2026-12-20T18:40:45.930446+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-ai",
+    "term": "爱",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「爱」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `爱`（主队）\n- `柚子不是油渍`（副队）\n- `abruce`（副队）\n- `1919810`（副队）\n\n主队注册时间：2025-10-09。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-ai",
+    "term": "abruce",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「爱」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `爱`（主队）\n- `abruce`（副队）\n- `1919810`（副队）\n\n主队注册时间：2025-10-09。",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "428ea06da8c0a95c6fc0392fbde70d2ca27f3ad77993798fd57224f55b403169",
+  "revision": "f7537714d513d2a718041056a2d607316a47b801a879f26f7a0cbea3aee2283a"
+}

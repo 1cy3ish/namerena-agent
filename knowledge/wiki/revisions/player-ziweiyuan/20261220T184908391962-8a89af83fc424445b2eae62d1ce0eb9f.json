@@ -1,0 +1,43 @@
+{
+  "revision_id": "8a89af83fc424445b2eae62d1ce0eb9f",
+  "term_id": "player-ziweiyuan",
+  "timestamp": "2026-12-20T18:49:08.391962+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-ziweiyuan",
+    "term": "紫微垣",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「紫微垣」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `紫微垣`（主队）\n\n主队注册时间：2025-12-27。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-ziweiyuan",
+    "term": "紫微垣",
+    "aliases": [
+      "zwy"
+    ],
+    "definition": "名竞天梯玩家，主队为「紫微垣」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `紫微垣`（主队）\n\n主队注册时间：2025-12-27。\n\nzwy为紫微垣简称",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "96770b0bfac652aa185212cbd6750d0caa4fe970fb2594a8bc6ff8bef3c7cadf",
+  "revision": "ffb5493be805fe31cb269874f0fb405dec6023600618513f224d01d170e9dad7"
+}

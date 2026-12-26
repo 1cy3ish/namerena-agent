@@ -1,0 +1,43 @@
+{
+  "revision_id": "f8b6714793df46fda83f4ad7297706bb",
+  "term_id": "player-squall",
+  "timestamp": "2026-12-20T18:43:08.350755+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-squall",
+    "term": "Squall",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「Squall」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `Squall`（主队）\n- `昀澤`（副队）\n- `Asunder`（副队）\n\n主队注册时间：2025-10-11。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-squall",
+    "term": "Squall",
+    "aliases": [
+      "丝瓜"
+    ],
+    "definition": "名竞天梯玩家，主队为「Squall」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `Squall`（主队）\n- `昀澤`（副队）\n- `Asunder`（副队）\n\n主队注册时间：2025-10-11。\n\n丝瓜为Squall谐音",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "027686b0da4e20352d69888433c1a5db157b1fc53878dbdb4896df782fe4af4b",
+  "revision": "c855e80068d0ed7329448a452c7c615b70212127e6a7e8fc1b9bec1d5067d854"
+}

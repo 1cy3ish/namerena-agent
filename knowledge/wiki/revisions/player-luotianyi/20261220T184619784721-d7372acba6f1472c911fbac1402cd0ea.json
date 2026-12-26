@@ -1,0 +1,41 @@
+{
+  "revision_id": "d7372acba6f1472c911fbac1402cd0ea",
+  "term_id": "player-luotianyi",
+  "timestamp": "2026-12-20T18:46:19.784721+08:00",
+  "author": {
+    "user_id": "5",
+    "teamname": "Shabby_fish"
+  },
+  "summary": "",
+  "before": {
+    "id": "player-luotianyi",
+    "term": "LuoTianyi",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「LuoTianyi」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `LuoTianyi`（主队）\n- `otto`（副队）\n- `名字竞技场`（副队）\n\n主队注册时间：2025-10-11。",
+    "outdated": false
+  },
+  "after": {
+    "id": "player-luotianyi",
+    "term": "pcq",
+    "aliases": [],
+    "definition": "名竞天梯玩家，主队为「LuoTianyi」。",
+    "category": "player",
+    "status": "source_supported",
+    "source_ids": [
+      "ladder-teams-roster"
+    ],
+    "checked_at": "2026-12-13",
+    "detailed_description": "### 战队\n\n- `LuoTianyi`（主队）\n- `otto`（副队）\n- `名字竞技场`（副队）\n\n注：LuoTianyi实为代管战队（原主：零羽）\n\n主队注册时间：2025-10-11。",
+    "outdated": false,
+    "context_notes": []
+  },
+  "base_revision": "490a1cc25ae450b20b36c1ec7bf9ff5f7bb4401df0e1785caa41f274eea31593",
+  "revision": "0d1d910bcd220e45517d4ee68e1d93be8455b71de0400ac30a416065a52977cc"
+}
