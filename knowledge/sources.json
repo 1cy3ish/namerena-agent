@@ -1852,6 +1852,67 @@
       ],
       "discussion_created_at": "2026-12-14T09:57:45+00:00",
       "notes": "只读取讨论 425 第 1 楼官方赛事规程文本（2026-12-14 发布），仅记录赛事架构、阵容规则、MR12/MR3 机制与 Seed 规则；不保存参赛名单、实时比分或动态签表/概率。"
+    },
+    {
+      "id": "community-ladder-boards-20261229",
+      "title": "名字竞技场民间天梯评分榜（十大 / 精确版十大 / 技能榜 / 超强单 / 超强评 / 组队超强评）",
+      "url": "https://shenjack.top:10007/boards/",
+      "type": "community",
+      "accessed_at": "2026-12-29",
+      "read_status": "retrieved",
+      "version_status": "current_snapshot",
+      "retrieval_api_url": "https://shenjack.top:10007/boards/api/boards/",
+      "notes": "2026-12-29 抓取 6 个公开分榜 JSON 接口（/boards/api/boards/{top10,exact,skills,cqd,cqp,pair-cqp}）。榜单为动态实时记录，提取的数值仅作 2026 年底量级参考，不固化为永久排名或门槛。"
+    },
+    {
+      "id": "community-forum-200-zhoubao-20261229",
+      "title": "名竞论坛讨论 200《名竞周豹》（abruce，第 1–71 期）",
+      "url": "https://shenjack.top:10008/d/200-ming-jing-zhou-bao",
+      "type": "community",
+      "accessed_at": "2026-12-29",
+      "read_status": "retrieved",
+      "version_status": "current_snapshot",
+      "retrieval_api_url": "https://shenjack.top:10008/api/posts?filter[discussion]=200",
+      "discussion_created_at": "2025-08-17T13:10:41+00:00",
+      "posts_read": [
+        {
+          "number": 1,
+          "note": "开帖说明五档豹级主观划分"
+        },
+        {
+          "number": 93,
+          "note": "2025-11-30 官方分豹阈值调整"
+        },
+        {
+          "number": 136,
+          "note": "2026-02-08 全能豹上调至 312/315"
+        },
+        {
+          "number": 170,
+          "note": "2026-04-20 qd 中豹上调至 7k5"
+        },
+        {
+          "number": 187,
+          "note": "2026-05-25 qp 小/中各上调 50"
+        },
+        {
+          "number": 243,
+          "note": "2026-10-26 qd 小/中上调至 7450/7550"
+        },
+        {
+          "number": 251,
+          "note": "2026-11-23 全能上调至 313/316"
+        },
+        {
+          "number": 253,
+          "note": "2026-12-07 pp 小豹上调至 8k7"
+        },
+        {
+          "number": 258,
+          "note": "2026-12-21 第 71 期（含神豹记录）"
+        }
+      ],
+      "notes": "2026-12-29 通过公开 API 读取全帖 254 条帖子（#1–#260，共 71 期，2025-08-17 至 2026-12-22），统计五档豹级出现频次并核查门槛调整公告与典型实例。分档由作者主观评定，随环境动态上调，非固定计算阈值。"
     }
   ]
 }
