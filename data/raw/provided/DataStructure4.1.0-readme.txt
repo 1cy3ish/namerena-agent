@@ -1,0 +1,54 @@
+DS 保守版（SP2_ptt 0/1/2/3-PTT + 内存自适应分块 + 高分分块补漏）使用说明
+
+一、首次使用
+1. 完整解压本目录（建议将目录加入 Windows 安全中心排除项，避免误报拦截本地静态编译的 exe；目录名可包含中文或空格）。
+2. 确保本机已安装 Python 3（3.7 及以上即可，无需安装第三方包）。
+3. 编辑 config.json：
+   - team_name       ：改为你的目标队名（输入中 @ 后的精确队名，支持行尾附带空格分隔的分数后缀）。
+   - thread_number   ：并行线程数（自动上限为 CPU 逻辑核数；若同时日常办公可设为核数的一半）。
+   - memory_limit_gb ：内存上限（GB）。填 0 表示自动检测本机物理内存与可用内存并预留安全余量；也可手动填 8 / 12 / 16 / 32 等整数强制限制峰值内存。
+   - bc / fz / wc / fs / pj：各分类 0 层（sieve）与 1 层（ptt_sieve）入池阈值。
+   - enable_ptt2 / enable_ptt3：是否开启 2-PTT（+300）与 3-PTT（+600）潜力挖掘（1 开启 / 0 关闭）。
+   - two_fc / two_wc / two_rh：二人组开关与固定输出阈值（sieve）。
+   - chunk_supplement：内置高分分块补漏配置（详见第四节）。
+4. 将待处理名单 .txt 放入 input/ 目录（支持多文件自动合并、UTF-8 BOM、CRLF/LF 自动规范化）。
+5. 双击 启动.bat 运行（若报错会自动暂停显示错误信息，不会闪退；自动化脚本可直接调用 all.exe）。
+
+二、新版 SP2_ptt 与 SP1 说明
+- SP2.exe 单趟多线程同时完成 bc / fz / wc / fs / pj 五类评分与 0/1/2/3-PTT 评估，达标的 2-PTT / 3-PTT 高潜力号既并入配对池，也分别降序导出至 out/ptt2/<role>.txt 与 out/ptt3/<role>.txt（附带提升位点 [pos=...]）。
+- SP1.exe 单趟多线程完成 qp / qd / pp / pd / cqd 与技能榜（缺少 score_now.txt 时自动跳过技能榜不崩溃）。
+- duplicate.exe 在输入超过 64 MB 时自动切换低内存外部哈希分桶去重（近亿行峰值内存 < 120 MB，8 GB 内存机器可安全通过）。
+
+三、保守版二人组（two_FC / two_WC / two_RH）与内存自适应分块
+- 无 Top50 截断：所有上界剪枝只对照 config.json 中的固定 sieve，满足 int(score) >= sieve 的二人组全部输出，零漏报。
+- 三套精确后端（分数完全一致，可通过环境变量 TWO_METHOD=auto|plain|max2|scan 控制）：
+    plain：无剪枝直算
+    max2 ：直算 + 2 处以内加成紧致上界剪枝，3 处及以上强制精算
+    scan ：轻量精确索引 + 3 处及以上强制溢出补算（适合大库）
+- 实时进度条：执行期间在终端原地刷新百分比、已处理查询数、已用时间 elapsed 与预计剩余时间 ETA。
+- 内存预判与自动分块：
+    运行前自动根据 memory_limit_gb（预留至少 3.6 GB 或 25% 内存给系统）预判峰值内存：
+    * 内存充足时直接整块高速计算；
+    * 超出预算时，跨池（FC / RH / WC new×old）自动拆为 A×B 单向精确块，WC 自枚举自动拆为上三角块，且输出较大时自动切换外部多路归并排序，确保 8 GB 电脑不爆内存且输出与未分块逐字节一致。
+
+四、高分分块补漏（chunk_supplement）
+- 目的：弥补主段“矩形单号阈值”漏掉“强 A 配弱 B”组合的问题，已直接集成进 all.exe（在主段之后、ABCP5.5 之前自动运行）。
+- config.json 中的配置项说明：
+    "chunk_supplement": {
+        "enable": 1,         // 1 开启，0 关闭
+        "high_delta": 600,   // 高侧精英阈值 = 主阈值 + 600（同步纳入 2/3-PTT 精英）
+        "low_delta": 400,    // 低侧放宽范围 = [主阈值 - 400, 主阈值)
+        "ptt2_offset": 300,  // 2-PTT 相对 ptt_sieve 偏移（默认 +300）
+        "ptt3_offset": 600,  // 3-PTT 相对 ptt_sieve 偏移（默认 +600）
+        "chunk_size": 0      // 低侧每块最大行数；0 为按内存预算自动计算
+    }
+- 补漏过程自带全局分块进度条，补出的新增组合单独保存至 out/{FC,WC,RH}_chunk_extra.txt，并自动去重合并回 out/{FC,WC,RH}.txt 参与后续 ABCP5.5 预测。
+- 也可在跑完 all.exe 后单独双击 运行分块补漏.bat（支持命令行覆盖参数，如 --high-delta 500 --low-delta 400 --memory-gb 8）。
+
+五、其他组件与跨机重编译
+- ABCP5.5 已集成 illusion_native_v2 模型及所需运行库 DLL，支持高线程内存不足时自动降线程重试。
+- Python 查找顺序：ASUNDER_PYTHON 环境变量 -> C:\Python314\python.exe -> %LocalAppData%\Python\bin\python.exe -> PATH 中非 WindowsApps 的 python.exe -> 常见 Python3* 安装目录 -> py.exe -> WindowsApps 别名兜底，启动前自动探活，避免 Windows Store 别名导致的 1920 报错。
+- 若需换机或老 CPU / 虚拟机重编译（需安装 MinGW-w64 并将 g++ 加入 PATH）：
+    compile.bat           # 自动探测本机最高可用指令集（native -> v3 -> v2 -> x86-64）
+    compile.bat portable  # 通用 x86-64 模式，可在任意老旧 CPU / 虚拟机直接运行（保留 SSE2 加速）
+- 若只需重编二人组内核，可运行 python .\two_fast\build.py（支持 PAIR_CXX / PAIR_MARCH 覆盖）。

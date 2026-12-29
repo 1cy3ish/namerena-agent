@@ -6652,38 +6652,52 @@
     },
     {
       "id": "datastructure4",
-      "term": "DataStructure4",
+      "term": "DataStructure",
       "aliases": [
+        "DataStructure4",
         "Data_Structure4.0",
-        "all_new",
+        "DataStructure 4.1.0",
+        "Data_Structure",
         "DS",
-        "ds"
+        "ds",
+        "DS3",
+        "DS4",
+        "all_new"
       ],
-      "definition": "社区批量测号整理工具包（主流程 `all_new`），用于合并去重号库、分类筛选、增量配对二人组/三人组，并调用 ABCP5 预测配队强度。",
+      "definition": "名字竞技场社区常用的批量测号整理与配队工具包（简称 DS），用于号库去重、分类筛选、二人组/三人组配对，并调用 ABCP 模型预估配队强度。",
       "category": "tool",
       "status": "source_supported",
       "source_ids": [
-        "attachment-ds4"
+        "attachment-ds4",
+        "local-ds410-readme"
       ],
-      "checked_at": "2026-11-16",
-      "detailed_description": "DataStructure4 是一套面向战队的批量测号后处理工具，能够一站式完成号库整理、分类筛选与多人配队。\n\n### 主流程\n\n1. 合并输入文件，校验 `team_name`，过滤掉不属于目标战队的名字。\n2. 与历史号库比对去重，提取本次新增的名字。\n3. 调用 SP1/SP2 计算评分，按 BC、FZ、WC、FS、PJ 五类进行基础分拣。\n4. 增量计算 FZ × BC、WC × WC、FS × PJ 三种二人组。\n5. 若开启 `get_3=1`，先用 ABCP5 筛选二人组，再执行三人组配对。\n6. 若开启 `abcp.enable=1`，汇总二人组并输出 ABCP5 预测结果。\n7. 更新历史状态，供下次增量运行复用。\n\n### 输出说明\n\n最终产物涵盖分类后的号库、二人组、三人组、技能筛选列表、被过滤掉的输入以及 ABCP5 预测分。因为内部采用多线程处理，输出行的排列顺序可能会变动，行序本身不代表强弱。",
+      "checked_at": "2026-12-29",
+      "detailed_description": "DataStructure（简称 DS，早期亦写作 `Data_Structure`）是围绕丝评体系发展起来的战队批量测号后处理工具包，在社区常见的“测号 → 配队 → 开箱”流程中承担号库汇总整理、分类筛选与候选配对的职责。\n\n### 核心组成与工作思路\n\n- **输入过滤与去重**：按配置的战队名校验 `@队名` 后缀，剥离无关或异常行并与历史号库比对去重。\n- **评分与五类分拣**：调用 SP1/SP2 计算单项预估分与类别分，将名字分拣入 BC、FZ、WC、FS、PJ 五类。\n- **增量配对**：维护历史号库状态，在二人组（`FC`、`WC`、`RH`）与可选的三人组阶段只计算与新号相关的新增组合，避免重复枚举“旧号 × 旧号”。\n- **模型初筛**：在配对输出后接入 ABCP 系列模型给出二人组 `cqp` 预估分，供后续开箱实战复核。\n\n### 版本演进\n\n- **3.x 系列（DS3）**：形成基础 `SP1`/`SP2` 分拣、`two_FC`/`two_WC`/`two_RH` 二人组配对与早期 ABCP（`model3.onnx`）预测流程。\n- **4.0.0（`all_new`）**：完善增量配对、五类阈值与潜力筛选、八类三人组流程，并集成 ABCP5。\n- **4.1.0（本地分发包，主控 `all.exe`）**：SP2 扩展支持 0/1/2/3 阶 PTT（`enable_ptt2`、`enable_ptt3`）多阶潜力挖掘；二人组引擎改为保守版（不按 Top50 截断，提供 `plain`、`max2`、`scan` 三套精确后端）；引入基于内存预算的自适应分块与外部归并（含外部哈希分桶去重）；内置高分分块补漏（`chunk_supplement`），使高分核心得以与低于主门槛的潜力号补配；内置预测模型升级为 ABCP5.5，并预留 `openbox_cqp` 开关。该版本信息依据本地分发包说明，未核查上游公开仓库或发布页。\n\n### 结果性质\n\nDataStructure 与其调用的 SP/ABCP 模型输出均为初筛预估与候选清单，不等同于开箱实战胜率；因内部采用多线程处理，输出行序本身不代表强弱。",
       "outdated": false
     },
     {
       "id": "ds4-abcp5",
-      "term": "ABCP5",
+      "term": "ABCP",
       "aliases": [
+        "ABCP5",
+        "ABCP5.5",
+        "ABCP6",
+        "ABCP 6.0",
+        "abcp",
         "abcp5",
+        "abcp6",
         "get_abcp"
       ],
-      "definition": "DataStructure4 内置的二人组 cqp 预测模型，基于 ONNX Runtime 运行，无需 Python 环境即可快速预估配队强度。",
+      "definition": "名字竞技场社区用于预估二人组 `cqp` 强度的 ONNX 预测模型族，常随 DataStructure 分发也可独立运行，用于在开箱精测前快速筛选候选组合。",
       "category": "tool",
       "status": "source_supported",
       "source_ids": [
-        "attachment-ds4"
+        "attachment-ds4",
+        "local-abcp55-readme",
+        "local-abcp60-readme"
       ],
-      "checked_at": "2026-11-16",
-      "detailed_description": "ABCP5 是随 DataStructure4 分发的二人组 cqp 预测模型，用来在开箱前快速筛选高潜力配队。\n\n### 在主流程中的位置\n\n- **`abcp.enable=1`**：汇总已生成的二人组并运行预测输出分数。\n- **`get_3=1`**：先按 `three.pair_abcp_sieve` 筛出一批优质二人组，再送入三人组配对阶段。\n\n### 运行与读数\n\n工具底层使用 ONNX Runtime，自带模型与运行库，不依赖 Python。独立调用时需要指定模型、待评估的二人组列表、缩放参数和线程数，也可附加筛选阈值。\n\n模型输出值大约是 cqp 的 100 倍记法，例如输出 `4758.71` 就代表预测 cqp 约为 **47.59**。",
+      "checked_at": "2026-12-29",
+      "detailed_description": "ABCP 是一套面向二人组 `cqp` 的神经网络预估模型族，底层基于 ONNX Runtime 运行，打包时自带模型权重与运行库，无需 Python 或 PyTorch 环境。它主要用于在海量配对结果进入 Openbox 实战模拟前做快速初筛。\n\n### 读数口径\n\n模型输出值为预测 `cqp` 胜率百分比的约 100 倍记法，例如输出 `4758.71` 表示预测 `cqp` 约为 **47.59%**。输入通常为 UTF-8 编码的 `角色A+角色B` 组合行，也支持附带旧分数前缀；因采用多线程推理，输出不保证保留输入顺序，通常需经配套的后处理程序排序。\n\n### 版本演进\n\n- **早期 ABCP（DS3 配套）**：使用 `model3.onnx` 进行二人组预测筛选。\n- **ABCP5（DS4.0.0 配套）**：集成至 DataStructure 4.0.0 主流程，兼顾二人组最终筛分与三人组前置筛选（`three.pair_abcp_sieve`）。\n- **ABCP5.5（`illusion_native_v2`）**：幻术结构修复版本，保留 130 维输入特征，重点缓解高分（约 45% 以上）虚低现象；新增运行模式开关，默认启用同队加成（`--team-upgrade`），也可选择关闭同队加成（`--no-team-upgrade`）或启用跨队互相加成（`--cross-team-upgrade`）。\n- **ABCP6（ABCP 6.0）**：后续更新版本（主程序 `abcp6.exe`，配套排序工具 `result_process4.exe`），继续支持 `--no-team-upgrade` 与流式写出；其模型权重与缩放参数 `scale.txt` 必须配套使用。\n\n### 已知边界\n\nABCP 系列仅反映特定靶子与训练分布下的模型预估，不能替代实战开箱；在 ABCP 6.0 中，因输入解析兼容“旧分数 + 空格 + 二人组”格式，位于第一槽位且本身以数字加空格开头的角色名会被误判为旧分数并剥离，从而影响该行预测结果。以上 5.5/6.0 信息依据本地分发包说明及实测，未核查上游公开仓库或发布页。",
       "outdated": false
     },
     {
@@ -9574,6 +9588,24 @@
       "checked_at": "2026-12-20",
       "source_ids": [],
       "outdated": false
+    },
+    {
+      "id": "shuguang-cup-6",
+      "term": "第六届曙光杯",
+      "aliases": [
+        "曙光杯",
+        "名字竞技场团体擂台赛暨第六届曙光杯"
+      ],
+      "definition": "名字竞技场社区举办的第六届“曙光杯”团体赛事（全称《名字竞技场团体擂台赛暨第六届曙光杯》），于 2026 年 12 月发布规程，采用混战定种、MR12/MR3 单双人擂台赛制与双败淘汰架构。",
+      "category": "community",
+      "status": "source_supported",
+      "source_ids": [
+        "community-forum-shuguang6"
+      ],
+      "checked_at": "2026-12-29",
+      "detailed_description": "第六届曙光杯是名字竞技场社区举办的团体擂台赛，官方规程帖于 2026 年 12 月 14 日发布于[名竞论坛（讨论 425）](https://shenjack.top:10008/d/425-425-ming-zi-jing-ji-chang-tuan-ti-lei-tai-sai-ji-di-liu-jie-shu-guang-bei)，规程标注比赛平台为 `tswn_wasm show demo`。\n\n### 阵容与防重号规则\n\n- **阵容构成**：每队提交 1 名混战定种代表（可与正式阵容重合）、5 名单人组角色（1v1，固定顺位 `#1–#5`）以及 5 组双人组合（2v2，共 10 名角色，固定顺位 `#1–#5`）。\n- **全局唯一约束**：正式出战的 15 个角色名之间严禁任何重号（单双人之间、各组内部均不可重复）。\n\n### 赛程架构\n\n赛事按 16–32 支战队的 32 签位标准框架编排（不足部分由 `BYE` 轮空补齐）：\n\n1. **赛前定种**：各队代表进行 3 轮全员混战，按累计总分排定初始种子（依次以单轮最高分、最高单轮名次和直接对决破冰）。\n2. **小组赛**：按蛇形分组进入 A、B、C、D 四组（每组 8 签位），各自进行 BO3 双败淘汰，每组前 3 名晋级（共 12 强）。\n3. **12 进 8 附加赛**：各组第 2、3 名进行交叉单败 BO3 对决，胜者进入 8 强。\n4. **8 强双败淘汰赛**：各组第 1 名与附加赛胜者进入标准 8 强双败（`K1–K13` 为 BO3，总决赛 `K14` 为单场 BO5，不设败者组重置赛）。\n\n### 单场对局机制（MR12 / MR3）\n\n- **常规时间（MR12）**：上半场第 1–12 局为单人 1v1，下半场第 13–24 局为双人 2v2，先达 13 分获胜。\n- **出场规则**：上下半场均固定由 `#1` 首发；每小局胜者留场守擂，败者不被淘汰但下一局不能立即连续返场，败方须从其余 4 个单位中选取对当前守擂方（锁定版本下 10,000 场模拟）胜率最高者出战，同率时按名单顺位优先。\n- **加时赛（MR3）**：24 局战成 `12-12` 时进入循环 MR3 加时，每轮 6 局（3 局单人 + 3 局双人，切换半场重新 `#1` 首发），先赢 4 局（总分率先达 16、19……）者胜。\n\n### Seed 防刷号规则\n\n正式对局与赛前混战均以 2026 年 12 月 24 日中国福利彩票 3D 开奖号码（3 位数字）作为基础随机盐值，结合赛事阶段、场次编号、大局号与小局号生成唯一 `seed`，以保证结果不可预知且同组对局 Seed 不重复。",
+      "outdated": false,
+      "origin": "community-curation"
     }
   ]
 }

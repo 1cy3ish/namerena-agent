@@ -1,0 +1,64 @@
+﻿ABCP 5.5 幻术结构修复模型（Windows x64）
+
+运行方式与原abcp5.5.exe一致，默认保留同队加成：
+  .\abcp5.5.exe model4.onnx input.txt scale.txt 4
+  .\abcp5.5.exe model4.onnx input.txt scale.txt 4 4500 output.txt
+
+取消输入二人组的同队加成：
+  .\abcp5.5.exe model4.onnx input.txt scale.txt 4 4500 output.txt --no-team-upgrade
+
+启用跨队加成（同队和不同队名的成员都会互相加成）：
+  .\abcp5.5.exe model4.onnx input.txt scale.txt 4 4500 output.txt --cross-team-upgrade
+名字和队名保持不变，沿用原互相加成规则，只放开队名相同的限制。
+
+选项可以放在命令中任意位置：
+  .\abcp5.5.exe --no-team-upgrade model4.onnx input.txt scale.txt 4 output.txt
+  --team-upgrade     显式使用默认模式（保留同队加成）。
+  --no-team-upgrade  取消本次全部输入组合的成员互相同队加成。
+  --cross-team-upgrade  启用全部输入组合的成员互相加成，包含跨队组合。
+  --help / -h       查看参数。
+三个模式互斥，混用不同模式会报错，未知选项会报错。
+
+规则
+没有传模式参数时，与启用同队加成的原生模型一致；同队成员会互相加成。
+--no-team-upgrade仅取消成员之间的同队加成，不改变名字、队名参与属性生成的规则。
+GitHub原训练数据用默认模式；newTarget2误差数据库使用--no-team-upgrade。
+--cross-team-upgrade保留同队加成，并对跨队组合执行相同加成算法；是否实际改变分数取决于成员属性。
+同一个输入文件统一采用一种模式；不同规则的数据应分开运行。
+
+输入与输出
+input.txt使用UTF-8，每行完整名字1+完整名字2；支持可选首行数量和“旧分数 二人组”。
+线程数为第四个位置参数，<=0时按1处理。
+可选最低筛选分数、输出路径；默认不过滤，输出result.txt。
+输出为“评分 二人组”，评分除以100得到胜率百分数；4500对应45%。
+多线程输出顺序不保证与输入一致。
+示例文件example_input.txt保留完整队名，可直接用于运行验证。
+
+排序与去分数（原版工具）：
+  .\result_process4.exe output.txt output_without_score.txt
+该工具会覆盖第一个文件并排序。
+abcp5.exe与abcp5.5.exe是完全相同的兼容文件。
+
+模型版本
+包内model4.onnx是illusion_native_v2修复模型，非旧版原模型。
+模型输入仍为130维；评分直接来自网络，没有输出后的校准或查表。
+model4.onnx和scale.txt必须配套使用。
+此版本重点优化实际>=45%的高分虚低；全分数范围的低分虚高仍有回退。
+训练划分与指标详见reports/model_verification.json。
+原数据、原模型与原ABCP可执行文件未被本包替换。
+
+文件
+abcp5.5.exe / abcp5.exe      具有运行时同队加成开关的推理程序
+model4.onnx / scale.txt     修复模型及参数
+onnxruntime.dll及VC DLL      随包运行依赖
+result_process4.exe         原版排序工具
+reports/                    模型与本包验证结果
+source/                     推理源码、构建脚本、SDK；MinGW g++可重编译
+LICENSE                     上游代码MIT许可
+manifest.json               文件SHA256、模式默认值与模型来源
+
+重新编译：
+  .\source\build.ps1
+运行环境：Windows x64。无需安装Python或PyTorch即可使用打包的exe。
+
+跨队参数更新：reports/cross_team_verification.json记录此次回归验证；原有验证报告对应更新前版本。
