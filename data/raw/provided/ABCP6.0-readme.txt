@@ -1,0 +1,57 @@
+运行流程：
+
+1. 使用 abcp6.exe 进行 CPU 多线程预测，流式输出带分数结果（输出为 CQP 胜率 × 100，如 4750.25 表示 47.5025%）。
+
+   ./abcp6.exe model4.onnx input.txt scale.txt <thread_number> [sieve] [output.txt] [--no-team-upgrade]
+
+   参数说明：
+   - model4.onnx        模型文件。
+   - input.txt          输入双人名单文件。
+   - scale.txt          标准化与反标准化参数文件，请勿修改。
+   - thread_number      必填，推理线程数（建议设为 CPU 核心数，如 8 或 16）。
+   - sieve              可选，最低保留预测分数阈值（如 4500 表示只输出 >= 45% 的组合；不筛可省略）。
+   - output.txt         可选，输出文件名，默认输出到 result.txt。
+   - --no-team-upgrade  可选，关闭同队升级（用于跨队散搭/无同队加成模式；默认开启同队升级，与 abcp5.5 一致）。
+
+   示例：
+   ./abcp6.exe model4.onnx input.txt scale.txt 8
+   ./abcp6.exe model4.onnx input.txt scale.txt 8 4500 result_4500.txt
+   ./abcp6.exe model4.onnx input.txt scale.txt 16 4500 result_noupg.txt --no-team-upgrade
+
+   （如果原有批处理脚本写死了文件名 abcp5.5.exe，可直接将 abcp6.exe 改名或复制为 abcp5.5.exe，命令行完全兼容。）
+
+2. 使用 result_process4.exe 对预测结果按分数从高到低排序，并导出不含分数的纯名单文件。
+
+   ./result_process4.exe [input_score_file] [without_score_file]
+
+   默认参数：
+   - input_score_file    默认为 result.txt（排序后会原地覆盖）。
+   - without_score_file  默认为 result_without_score.txt。
+
+   示例：
+   ./result_process4.exe
+   ./result_process4.exe result_4500.txt result_4500_without_score.txt
+
+输入与输出格式：
+- input.txt 首行可以带总数量 n，也可以不带；支持 UTF-8（含 BOM）。
+- 每行格式可以是：
+    角色A+角色B
+  或带旧分数前缀：
+    4600.00 角色A+角色B
+- abcp6.exe 输出格式：
+    预测分数 角色A+角色B
+- result_process4.exe 输出：
+    input_score_file    按预测分数降序排列的带分数结果。
+    without_score_file  同顺序、去掉前面分数的纯名单。
+
+文件说明：
+- abcp6.exe             CPU 多线程预测主程序
+- result_process4.exe   结果排序与去分数后处理程序
+- model4.onnx           预测模型权重（请勿单独替换不匹配的 scale.txt）
+- scale.txt             模型缩放参数（请勿修改）
+- lib/                  推理运行库目录（仅保留必需的 5 个 DLL，勿删除，需与 abcp6.exe 保持同级）
+
+注意：
+- abcp6.exe 流式读取和写出，每处理约 10000 组输出一次 processed/kept/skipped 进度。
+- 多线程输出顺序不保证与输入顺序一致，需使用 result_process4.exe 排序。
+- 若 sieve 设得过低导致保留大量结果，磁盘写入可能成为瓶颈，且 result_process4.exe 排序时内存占用与结果行数成正比。
