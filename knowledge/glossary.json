@@ -7017,15 +7017,16 @@
       "aliases": [
         "小鱼"
       ],
-      "definition": "活跃于名竞 QQ 群的多功能机器人，支持民间天梯绑定与查询、周赛激活与赛况播报、名字评测（底层调用 tswn-core / openbox-cli），以及随机 Say、二创和表情包等娱乐互动。",
+      "definition": "曾活跃于名竞 QQ 群的多功能机器人，支持民间天梯绑定查询、周赛激活、名字评测与娱乐互动；现已过时，当前群内活跃机器人已由复活后的「鱼煲」接替。",
       "category": "tool",
       "status": "source_supported",
       "source_ids": [
-        "attachment-qqbot"
+        "attachment-qqbot",
+        "maintainer-yubao-revival-20261230"
       ],
-      "checked_at": "2026-11-16",
-      "detailed_description": "小鱼bot 是名竞 QQ 群中的多功能群聊机器人，集成了天梯查询、周赛管理、名字评测与日常娱乐功能。\n\n### 调用方式\n\n在群聊中可以直接 `@ bot`，或者使用 `/ladder-` 命令前缀来触发。进行名字评测时，第一行写命令，从第二行开始每行填写一个待测输入：\n\n```text\n/ladder-pd\nmario@team\n```\n\n### 天梯与周赛\n\n| 命令 | 用途 |\n| --- | --- |\n| `bind <主队名>` / `unbind` | 申请绑定 QQ 与主队，或解除绑定 |\n| `check [主队名]` | 查询周赛激活状态，随后回复序号即可激活对应组别 |\n| `activate <战队> [组别]` | 激活指定组别；省略组别则激活全部组别 |\n| `deactivate <战队> [组别]` | 取消激活，也支持直接用序号指定 |\n| `activate-all` | 一键激活主队及常驻战队的全部周赛组 |\n| `week` / `周赛` | 查看本周周赛赛程 |\n| `赛况 <组别> [战队名]` | 查看对应组别的名次、对手与淘汰状态 |\n| `history` / `历史` | 查看最近几届周赛冠军，默认显示 5 届 |\n| `关注周赛` | 开启或关闭周赛开赛提醒 |\n| `rank` / `排行` | 查询排行榜；指定组别默认前 10，未指定则显示各组前 3 |\n| `查排名 [战队名]` | 查询指定战队在各组别的当前名次 |\n| `战绩 <组别> [战队名]` | 查询近期对战记录 |\n\n### 名字评测\n\n| 命令 | 用途 |\n| --- | --- |\n| `pp` / `pd` / `qp` / `qd` | 计算对应单项评分 |\n| `pf` | 一次计算四项评分及总分 |\n| `cqp` | 计算 100% CQP |\n| `cp` / `fp` / `wcp` / `fsp` / `pjp` | Openbox 队友评测 |\n| `peek` / `peeks` | 查看属性，或同时查看属性与技能 |\n| `todiy` | 导出为 OL 格式 |\n| `base` | 查看单个名字的原始 base 信息 |\n| `team` / `teams` | 查看同队加成后的属性或完整技能 |\n| `namer` | 按网页端格式模拟对战，空行分队，无空行则为混战 |\n| `rate` | 测算两队胜率，命令后需正好跟两行队伍输入 |\n\n连接普通名字时使用 `+`；如果输入中已包含 `+ol:` 或 `+diy[`，则改用 `++` 分隔。\n\n### 娱乐功能\n\n`随机Say` / `say`、`随机二创` / `erchuang` 无需 `@` 即可直接触发。其中 Say 支持单句投稿，二创支持多行文本（最长 3000 字）；表情包功能既可随机抽取，也支持开启一分钟投稿窗口后发送图片入库。",
-      "outdated": false
+      "checked_at": "2026-12-30",
+      "detailed_description": "> 历史说明：截至 2026 年 12 月，小鱼bot 已过时，当前 QQ 群内功能已由复活后的「鱼煲」（`bot-yubao`）接替并扩展；以下保留原小鱼bot 的历史命令文档供参考。\n\n小鱼bot 是名竞 QQ 群中的多功能群聊机器人，集成了天梯查询、周赛管理、名字评测与日常娱乐功能。\n\n### 调用方式\n\n在群聊中可以直接 `@ bot`，或者使用 `/ladder-` 命令前缀来触发。进行名字评测时，第一行写命令，从第二行开始每行填写一个待测输入：\n\n```text\n/ladder-pd\nmario@team\n```\n\n### 天梯与周赛\n\n| 命令 | 用途 |\n| --- | --- |\n| `bind <主队名>` / `unbind` | 申请绑定 QQ 与主队，或解除绑定 |\n| `check [主队名]` | 查询周赛激活状态，随后回复序号即可激活对应组别 |\n| `activate <战队> [组别]` | 激活指定组别；省略组别则激活全部组别 |\n| `deactivate <战队> [组别]` | 取消激活，也支持直接用序号指定 |\n| `activate-all` | 一键激活主队及常驻战队的全部周赛组 |\n| `week` / `周赛` | 查看本周周赛赛程 |\n| `赛况 <组别> [战队名]` | 查看对应组别的名次、对手与淘汰状态 |\n| `history` / `历史` | 查看最近几届周赛冠军，默认显示 5 届 |\n| `关注周赛` | 开启或关闭周赛开赛提醒 |\n| `rank` / `排行` | 查询排行榜；指定组别默认前 10，未指定则显示各组前 3 |\n| `查排名 [战队名]` | 查询指定战队在各组别的当前名次 |\n| `战绩 <组别> [战队名]` | 查询近期对战记录 |\n\n### 名字评测\n\n| 命令 | 用途 |\n| --- | --- |\n| `pp` / `pd` / `qp` / `qd` | 计算对应单项评分 |\n| `pf` | 一次计算四项评分及总分 |\n| `cqp` | 计算 100% CQP |\n| `cp` / `fp` / `wcp` / `fsp` / `pjp` | Openbox 队友评测 |\n| `peek` / `peeks` | 查看属性，或同时查看属性与技能 |\n| `todiy` | 导出为 OL 格式 |\n| `base` | 查看单个名字的原始 base 信息 |\n| `team` / `teams` | 查看同队加成后的属性或完整技能 |\n| `namer` | 按网页端格式模拟对战，空行分队，无空行则为混战 |\n| `rate` | 测算两队胜率，命令后需正好跟两行队伍输入 |\n\n连接普通名字时使用 `+`；如果输入中已包含 `+ol:` 或 `+diy[`，则改用 `++` 分隔。\n\n### 娱乐功能\n\n`随机Say` / `say`、`随机二创` / `erchuang` 无需 `@` 即可直接触发。其中 Say 支持单句投稿，二创支持多行文本（最长 3000 字）；表情包功能既可随机抽取，也支持开启一分钟投稿窗口后发送图片入库。",
+      "outdated": true
     },
     {
       "id": "bot-namerena-test",
@@ -7062,15 +7063,16 @@
       "id": "bot-yubao",
       "term": "鱼煲",
       "aliases": [],
-      "definition": "小鱼bot 的前身机器人，现已弃用。",
+      "definition": "当前活跃于名竞 QQ 群的多功能机器人（支持 `@鱼煲`、`/ladder-` 前缀或私聊触发），提供绑定与周赛、天梯查询、名字评测及随机投稿四大模块；曾作为小鱼bot 前身一度弃用，至 2026 年 12 月已复活并取代已过时的小鱼bot。",
       "category": "tool",
       "status": "source_supported",
-      "outdated": true,
+      "outdated": false,
       "source_ids": [
-        "attachment-qqbot"
+        "attachment-qqbot",
+        "maintainer-yubao-revival-20261230"
       ],
-      "checked_at": "2026-11-16",
-      "detailed_description": "鱼煲是小鱼bot 早期的前身，目前已停止使用并由小鱼bot 接替。\n\n现行的天梯查询、周赛管理与名字评测等功能，可参考「小鱼bot」词条。"
+      "checked_at": "2026-12-30",
+      "detailed_description": "### 沿革与调用方式\n\n鱼煲早期曾作为小鱼bot 的前身一度弃用；截至 2026 年 12 月，小鱼bot 已过时，鱼煲已重新启用（复活）并取代小鱼bot 成为群内活跃的多功能机器人。\n\n支持以下触发方式：\n\n- 群聊中直接 `@鱼煲` 后跟指令；\n- 群聊中使用免 `@` 的 `/ladder-` 前缀（如 `/ladder-help`、`/ladder-rank`）；\n- 私聊机器人直接发送指令。\n\n名字评测连接普通名字时使用 `+`；若输入中已包含 `+ol:` 或 `+diy[` 等语法，则改用 `++` 分隔。\n\n### 四大模块与核心指令\n\n依据 2026-12-30 群聊实测 `/ladder-help`（总览及 `week` / `ladder` / `eval` / `fun` 四个子模块帮助）：\n\n1. **绑定与周赛（`help week`）**：`hello`、`bind TEAM`、`unbind`、`check`、`activate` / `deactivate`、`activate-all`、`week`、`status`、`history`、`follow` / `unfollow`。\n2. **天梯查询（`help ladder`）**：`rank`（支持按组别、名次、混战吃鸡/得分查询及 `--text` 文字版输出）、`teamrank`、`record`。\n3. **名字评测（`help eval`）**：`pf`、`pp` / `pd` / `qp` / `qd`、`cqp` / `cqd`、`cp` / `fp` / `wcp`、`fsp` / `pjp`、`bcp` / `fzp` / `dp`、`peek` / `peeks`、`team` / `teams`、`base`、`todiy`、`namer`、`rate`、`A+B` / `A++B`。\n4. **随机与投稿（`help fun`）**：`say`（随机一句及投稿）、`upvote` / `downvote` / `top`（语录投票与排行）、`story`（随机二创及投稿审核）、`sticker`（随机表情包及投稿）。"
     },
     {
       "id": "bot-namerena-testing",
@@ -7092,14 +7094,15 @@
       "aliases": [
         "/ladder-"
       ],
-      "definition": "小鱼bot 在 QQ 群中的快捷命令前缀，使用该前缀可直接触发命令，无需先 `@` 机器人。",
+      "definition": "鱼煲（原小鱼bot 沿用）在 QQ 群中的免 `@` 快捷命令前缀，使用该前缀可直接触发天梯、周赛、评测与娱乐命令。",
       "category": "command",
       "status": "source_supported",
       "source_ids": [
-        "attachment-qqbot"
+        "attachment-qqbot",
+        "maintainer-yubao-revival-20261230"
       ],
-      "checked_at": "2026-11-16",
-      "detailed_description": "`/ladder-` 是小鱼bot 提供的免 `@` 命令前缀，在群聊中直接以它开头即可调用对应功能：\n\n```text\n/ladder-check\n/ladder-排行 1a 20\n```\n\n第一条用于查询周赛激活状态，第二条用于查看 1A 组前 20 名排行榜。\n\n### 常用别名与区别\n\n- `check`（查周赛激活状态）与 `查排名`（查各组别天梯名次）是两个不同功能，不要混淆。\n- `rank` / `排行`、`week` / `周赛`、`history` / `历史` 分别为对应功能的中英文别名，效果完全相同。",
+      "checked_at": "2026-12-30",
+      "detailed_description": "`/ladder-` 是鱼煲（原小鱼bot 沿用至今）提供的免 `@` 命令前缀，在群聊中直接以它开头即可调用对应功能：\n\n```text\n/ladder-check\n/ladder-排行 1a 20\n```\n\n第一条用于查询周赛激活状态，第二条用于查看 1A 组前 20 名排行榜。\n\n### 常用别名与区别\n\n- `check`（查周赛激活状态）与 `查排名`（查各组别天梯名次）是两个不同功能，不要混淆。\n- `rank` / `排行`、`week` / `周赛`、`history` / `历史` 分别为对应功能的中英文别名，效果完全相同。",
       "outdated": false
     },
     {
